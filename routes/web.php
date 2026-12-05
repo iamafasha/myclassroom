@@ -59,6 +59,33 @@ Route::middleware('auth')->group(function () {
         return back();
     })->name('content.toggle-complete');
 
+    // Where the reader is in a video or PDF block, saved as they go so it resumes there on
+    // any device. Only for a block in a lesson of a course they can see.
+    Route::post('/blocks/{content}/position', function (Illuminate\Http\Request $request, App\Models\Content $content) {
+        abort_unless(
+            $content->contentable instanceof App\Models\VideoContent || $content->contentable instanceof App\Models\PdfNotesContent,
+            404
+        );
+
+        $courseIds = $content->moduleContents()->with('module')->get()->pluck('module.course_id')->filter();
+        abort_unless(
+            $courseIds->isNotEmpty() && App\Models\Course::visibleTo($request->user())->whereIn('id', $courseIds)->exists(),
+            403
+        );
+
+        $data = $request->validate([
+            'position' => ['required', 'numeric', 'min:0', 'max:86400'],
+            'total' => ['nullable', 'numeric', 'min:0', 'max:86400'],
+        ]);
+
+        App\Models\ContentPosition::updateOrCreate(
+            ['user_id' => $request->user()->id, 'content_id' => $content->id],
+            ['position' => $data['position'], 'total' => $data['total'] ?? null],
+        );
+
+        return response()->noContent();
+    })->name('content.position');
+
     Route::post('/content/{moduleContent}/submit-quiz', function (Illuminate\Http\Request $request, App\Models\ModuleContent $moduleContent) {
         $quiz = $moduleContent->contents->first(fn ($content) => $content->contentable instanceof App\Models\QuizContent)?->contentable;
         $questions = $quiz->questions ?? [];

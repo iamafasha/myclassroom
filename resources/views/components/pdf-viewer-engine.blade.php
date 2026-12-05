@@ -682,6 +682,47 @@
                         fitScale = computeFitScale();
                         setScale(fitScale);
                         updateLevel();
+                    },
+
+                    /** The element that scrolls the pages vertically (null: the window). */
+                    scrollParent: scrollParent,
+
+                    pageCount: function () {
+                        return pdfDoc ? pdfDoc.numPages : null;
+                    },
+
+                    /**
+                     * Where the top of the visible strip sits: page + fraction down that page
+                     * (4.35 = 35% into page 4). Independent of zoom and screen size. Null while
+                     * no page is on screen, so a reader who scrolled past keeps their last spot.
+                     */
+                    getPosition: function () {
+                        const nums = Object.keys(pageEls).map(Number).sort(function (a, b) { return a - b; });
+                        if (!nums.length) return null;
+                        const bounds = viewBounds();
+                        const first = pageEls[nums[0]].getBoundingClientRect();
+                        const last = pageEls[nums[nums.length - 1]].getBoundingClientRect();
+                        if (last.bottom <= bounds.top || first.top >= bounds.bottom) return null;
+
+                        for (let i = 0; i < nums.length; i++) {
+                            const rect = pageEls[nums[i]].getBoundingClientRect();
+                            if (rect.bottom > bounds.top) {
+                                const fraction = rect.height ? (bounds.top - rect.top) / rect.height : 0;
+                                return nums[i] + Math.min(0.999, Math.max(0, fraction));
+                            }
+                        }
+                        return nums[nums.length - 1] + 0.999;
+                    },
+
+                    /** Scroll so the top of the visible strip lands on `position` (see getPosition). */
+                    scrollToPosition: function (position) {
+                        const page = Math.floor(position);
+                        const el = pageEls[page];
+                        if (!el) return false;
+                        const rect = el.getBoundingClientRect();
+                        scrollByY(rect.top + (position - page) * rect.height - viewBounds().top);
+                        requestPageUpdate();
+                        return true;
                     }
                 };
             };

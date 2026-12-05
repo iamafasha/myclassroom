@@ -29,6 +29,42 @@ new #[Layout('layouts.app')] class extends Component
 
     public $addingAfter = null;
 
+    /**
+     * The one PDF block in this lesson to reopen where this reader left off, as
+     * ['content_id' => …, 'position' => page + fraction], or null. Only one, the most
+     * recently read, since every PDF scrolls the same pane. Skipped when they had barely
+     * started or had reached the end, so it opens at the top instead.
+     */
+    #[\Livewire\Attributes\Computed]
+    public function pdfResumePoint(): ?array
+    {
+        $pdfBlocks = $this->moduleContent->contents
+            ->filter(fn ($content) => $content->contentable instanceof \App\Models\PdfNotesContent)
+            ->keyBy('id');
+
+        if ($pdfBlocks->isEmpty()) {
+            return null;
+        }
+
+        $saved = \App\Models\ContentPosition::where('user_id', auth()->id())
+            ->whereIn('content_id', $pdfBlocks->keys())
+            ->latest('updated_at')
+            ->first();
+
+        if (! $saved) {
+            return null;
+        }
+
+        $pdf = $pdfBlocks[$saved->content_id]->contentable;
+        $firstPage = $pdf->start_position ? (int) $pdf->start_position : 1;
+        $lastPage = $pdf->end_position ? (int) $pdf->end_position : ($saved->total ? (int) $saved->total : null);
+
+        $barelyStarted = $saved->position < $firstPage + 0.15;
+        $atTheEnd = $lastPage && $saved->position >= $lastPage + 0.85;
+
+        return $barelyStarted || $atTheEnd ? null : ['content_id' => $saved->content_id, 'position' => $saved->position];
+    }
+
     public function mount($moduleContent)
     {
         $this->moduleContent = \App\Models\ModuleContent::findOrFail($moduleContent);
@@ -528,6 +564,47 @@ new #[Layout('layouts.app')] class extends Component
         }
         .cs-undo button { background: transparent; border: 0; color: #A5B4FC; font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; }
 
+        /* "Mark as Completed" and "Next" float as a compact pair in the bottom-right
+           corner of the reading pane while the lesson scrolls, on phone and desktop
+           alike. The bar itself is transparent and lets clicks through, so only the
+           two buttons sit over the content.
+           Browsers measure a sticky offset from inside the scroller's padding, and
+           the reading pane has 40px bottom padding at every size: bottom: -24px
+           leaves the pair 16px off the pane's bottom edge (above the phone nav). */
+        .content-read .cs-footer {
+            position: sticky;
+            bottom: -24px;
+            z-index: 20;
+            margin-top: 24px !important;
+            padding: 0 !important;
+            border-top: 0 !important;
+            gap: 8px !important;
+            pointer-events: none;
+        }
+        .content-read .cs-footer > * {
+            pointer-events: auto;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .content-read .cs-footer.is-tucked > * {
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+        }
+        .content-read .cs-footer form button,
+        .content-read .cs-footer > a {
+            padding: 8px 14px !important;
+            font-size: 14px;
+            border-radius: 999px !important;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px -6px rgba(17, 24, 39, 0.35);
+        }
+        .content-read .cs-footer form button svg,
+        .content-read .cs-footer > a svg { width: 16px; height: 16px; }
+        .content-read .cs-footer > a { background-color: #ffffff !important; }
+        .content-read .cs-footer > span { display: none; }
+        /* Keep the undo toast clear of the floating buttons. */
+        .cs-undo { bottom: 80px; }
+
         /* Reading view: tighten the owner controls and the completion footer so
            they stay usable on a phone instead of eating half the screen. */
         @media (max-width: 820px) {
@@ -540,19 +617,28 @@ new #[Layout('layouts.app')] class extends Component
             .content-read .cs-header-actions,
             .content-read .cs-item-bar { display: none !important; }
 
-            .content-read .cs-footer {
-                flex-direction: column;
-                align-items: stretch !important;
-                justify-content: flex-start !important;
+            /* Floating buttons on a portrait phone: one row, the "Next" label
+               truncated rather than wrapping, the unmark hint dropped. */
+            .content-read .cs-footer { flex-wrap: nowrap !important; }
+            .content-read .cs-footer > a { min-width: 0; flex-shrink: 1; }
+            .content-read .cs-footer form { flex-shrink: 0; }
+            .content-read .cs-footer .cs-unmark-hint { display: none; }
+            .content-read .cs-footer .cs-next-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .content-read .cs-footer > a svg { flex-shrink: 0; }
+            /* The buttons sit above the bottom nav here, so lift the undo toast past both. */
+            .cs-undo { bottom: calc(120px + env(safe-area-inset-bottom)); }
+
+            /* The lesson card goes flat on a phone: media below breaks out to the
+               screen edges, and a card outline left behind it reads as an empty
+               box with sides that stop short. Dropping the border also makes the
+               -32px bleed offset exact (it was 1px off with the border). The 16px
+               padding stays, so text blocks keep their side margins. */
+            .content-read .content-card {
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                box-shadow: none;
             }
-            .content-read .cs-footer > *,
-            .content-read .cs-footer form,
-            .content-read .cs-footer form button,
-            .content-read .cs-footer > a {
-                width: 100%;
-            }
-            .content-read .cs-footer form button,
-            .content-read .cs-footer > a { justify-content: center; }
 
             /* Media blocks (PDF, video, image) run edge-to-edge on a phone.
                The reading view's 16px side padding plus the content card's own
@@ -594,6 +680,76 @@ new #[Layout('layouts.app')] class extends Component
     @if($this->canManage || $moduleContent->contents->contains(fn ($content) => $content->contentable instanceof \App\Models\PdfNotesContent))
         <x-pdf-viewer-engine />
         <script>
+        /*
+         * PDF resume: reopen at the reader's last spot (cfg.resumeAt, page + fraction) and
+         * save where they are as they read (cfg.saveUrl). Saving waits for the reader's own
+         * scrolling, so opening the lesson and leaving can't wipe a saved spot.
+         */
+        window.trackReadingPosition = function (uid, viewer, cfg) {
+            const pane = viewer.scrollParent || window;
+            let restoring = false;
+
+            if (cfg.resumeAt && viewer.scrollToPosition(cfg.resumeAt)) {
+                restoring = true;
+                requestAnimationFrame(function () { requestAnimationFrame(function () { restoring = false; }); });
+
+                const note = document.getElementById('pdf-resume-' + uid);
+                if (note) {
+                    note.querySelector('[data-role="resume-page"]').textContent = Math.floor(cfg.resumeAt);
+                    note.hidden = false;
+                    const hide = function () { note.hidden = true; };
+                    const timer = setTimeout(hide, 6000);
+                    note.querySelector('[data-role="resume-restart"]').addEventListener('click', function () {
+                        clearTimeout(timer);
+                        hide();
+                        document.getElementById('pdf-block-' + uid).scrollIntoView({ block: 'start' });
+                    });
+                }
+            }
+
+            if (!cfg.saveUrl) return;
+
+            const token = document.querySelector('meta[name="csrf-token"]')?.content;
+            const block = document.getElementById('pdf-block-' + uid);
+            let hasScrolled = false, lastSaved = null, saveTimer = null;
+
+            const save = function () {
+                if (!hasScrolled || !block.isConnected) return;
+                const position = viewer.getPosition();
+                if (position === null || (lastSaved !== null && Math.abs(position - lastSaved) < 0.02)) return;
+                lastSaved = position;
+                fetch(cfg.saveUrl, {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                    body: JSON.stringify({ position: Math.round(position * 100) / 100, total: viewer.pageCount() }),
+                }).catch(function () {});
+            };
+
+            const onScroll = function () {
+                if (restoring) return;
+                hasScrolled = true;
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(save, 1500);
+            };
+            const onHide = function () { if (document.visibilityState === 'hidden') save(); };
+            const onLeave = function () {
+                save();
+                // wire:navigate swaps the page without unloading it: stop once the block is gone.
+                if (!block.isConnected) {
+                    pane.removeEventListener('scroll', onScroll);
+                    document.removeEventListener('visibilitychange', onHide);
+                    document.removeEventListener('livewire:navigating', onLeave);
+                    window.removeEventListener('pagehide', onLeave);
+                }
+            };
+
+            pane.addEventListener('scroll', onScroll, { passive: true });
+            document.addEventListener('visibilitychange', onHide);
+            document.addEventListener('livewire:navigating', onLeave);
+            window.addEventListener('pagehide', onLeave);
+        };
+
         window.mountPdfBlock = function (uid, cfg) {
             const toolbarEl = document.getElementById('pdf-toolbar-' + uid);
             const toggleEl = document.getElementById('pdf-toolbar-toggle-' + uid);
@@ -615,6 +771,8 @@ new #[Layout('layouts.app')] class extends Component
                     startPercent: cfg.startPercent,
                     endPercent: cfg.endPercent
                 });
+            }).then(function() {
+                trackReadingPosition(uid, viewer, cfg);
             }).catch(function(err) {
                 viewer.message('<p class="pdfv-status">Failed to load PDF.<\/p>');
                 console.error(err);
@@ -933,6 +1091,22 @@ new #[Layout('layouts.app')] class extends Component
                             font-size: 0.75rem; font-weight: 600; cursor: pointer;
                             -webkit-tap-highlight-color: transparent;
                         }
+                        /* Resume notice: fixed so it is on screen after the jump to the saved page. */
+                        .pdfv-resume {
+                            position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 55;
+                            display: flex; align-items: center; gap: 12px;
+                            background: #111827; color: #F9FAFB; padding: 8px 10px 8px 16px; border-radius: 999px;
+                            box-shadow: 0 10px 25px -5px rgba(0,0,0,.3); font-size: 13.5px; white-space: nowrap;
+                        }
+                        .pdfv-resume[hidden] { display: none; }
+                        .pdfv-resume button {
+                            background: rgba(255,255,255,0.14); color: #fff; border: 0; border-radius: 999px;
+                            padding: 4px 12px; font: inherit; font-weight: 600; cursor: pointer;
+                        }
+                        .pdfv-resume button:hover { background: rgba(255,255,255,0.24); }
+                        @media (max-width: 820px) {
+                            .pdfv-resume { bottom: calc(120px + env(safe-area-inset-bottom)); }
+                        }
                         .pdfv-wrapper {
                             width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
                             background: #F3F4F6; border-radius: 8px; border: 1px solid #E5E7EB;
@@ -958,7 +1132,9 @@ new #[Layout('layouts.app')] class extends Component
                             .pdfv-toggle { display: inline-flex; }
                             .pdfv-toggle.pdfv-hidden { display: none; }
                             .pdfv-wrapper { border-radius: 0; border-left: none; border-right: none; }
-                            .pdfv-pages { padding: 6px 4px; gap: 8px; }
+                            /* No side gutter: pages run to the screen edges. The viewer fits
+                               pages to the width left after this padding, so 0 means full width. */
+                            .pdfv-pages { padding: 0; gap: 6px; }
                             .pdfv-sizer { min-width: 100%; }
                         }
                     </style>
@@ -967,7 +1143,12 @@ new #[Layout('layouts.app')] class extends Component
                 {{-- Livewire leaves the drawn pages alone on updates; Alpine starts the viewer,
                      including for a PDF block that arrives in an update (a dropped file). --}}
                 <div class="pdfv-block cs-bleed" id="pdf-block-{{ $uid }}" wire:ignore
-                     x-data x-init="window.mountPdfBlock(@js($uid), @js(['url' => $pdfUrl, 'startPage' => $startPage, 'endPage' => $endPage === 'null' ? null : $endPage, 'startPercent' => (int) $startPercent, 'endPercent' => (int) $endPercent]))">
+                     x-data x-init="window.mountPdfBlock(@js($uid), @js(['url' => $pdfUrl, 'startPage' => $startPage, 'endPage' => $endPage === 'null' ? null : $endPage, 'startPercent' => (int) $startPercent, 'endPercent' => (int) $endPercent, 'resumeAt' => (int) ($this->pdfResumePoint['content_id'] ?? 0) === (int) $singleContent->id ? $this->pdfResumePoint['position'] : null, 'saveUrl' => route('content.position', $singleContent->id)]))">
+                    {{-- Shown when the PDF reopens at the page this reader stopped on. --}}
+                    <div class="pdfv-resume" id="pdf-resume-{{ $uid }}" role="status" hidden>
+                        <span>Picked up at page <strong data-role="resume-page"></strong></span>
+                        <button type="button" data-role="resume-restart">Back to start</button>
+                    </div>
                     <div class="pdfv-toolbar" id="pdf-toolbar-{{ $uid }}">
                         <button type="button" class="pdfv-btn" id="zoom-out-{{ $uid }}" aria-label="Zoom out">&minus;</button>
                         <span class="pdfv-level" id="zoom-level-{{ $uid }}">100%</span>
@@ -1002,6 +1183,20 @@ new #[Layout('layouts.app')] class extends Component
                     $startSeconds = timeToSeconds($contentable->start_time);
                     $endSeconds = timeToSeconds($contentable->end_time);
                     $youtubeId = getYoutubeId($videoUrl);
+
+                    // Resume where this viewer stopped, unless that's within the first few
+                    // seconds or they'd practically finished (then it starts over).
+                    $resumeAt = null;
+                    $savedPosition = \App\Models\ContentPosition::rowFor(auth()->user(), $singleContent);
+                    if ($savedPosition) {
+                        $clipStart = $startSeconds ?? 0;
+                        $clipEnd = $endSeconds ?? $savedPosition->total;
+                        $at = $savedPosition->position;
+                        $nearlyDone = $clipEnd && ($at >= $clipEnd - 10 || $at >= $clipStart + 0.95 * ($clipEnd - $clipStart));
+                        if ($at > $clipStart + 5 && ! $nearlyDone) {
+                            $resumeAt = round($at, 2);
+                        }
+                    }
                 @endphp
 
                 @once
@@ -1011,7 +1206,9 @@ new #[Layout('layouts.app')] class extends Component
                         .video-player video { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #000; }
 
                         /* YouTube: a 16:9 box kept inside the viewport, the iframe filling it under our controls. */
-                        .video-player.is-youtube { aspect-ratio: 16 / 9; width: 100%; max-width: calc(70vh * 16 / 9); }
+                        /* No width here: the base rule gives 100%, and repeating it at this specificity would
+                           override the phone full-bleed width on .cs-bleed and leave the player off-centre. */
+                        .video-player.is-youtube { aspect-ratio: 16 / 9; max-width: calc(70vh * 16 / 9); }
                         .video-player-yt, .video-player-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
                         .video-player-shield { position: absolute; inset: 0; pointer-events: none; }
                         .video-player-shield.is-active { pointer-events: auto; }
@@ -1022,6 +1219,18 @@ new #[Layout('layouts.app')] class extends Component
                         .video-player:fullscreen video, .video-player:-webkit-full-screen video { max-height: 100vh; height: 100vh; }
                         .video-player:fullscreen .video-player-controls, .video-player:-webkit-full-screen .video-player-controls { padding: 18px 28px; }
 
+                        .video-player-resume {
+                            position: absolute; top: 10px; left: 10px; z-index: 6;
+                            display: flex; align-items: center; gap: 10px;
+                            background: rgba(17, 24, 39, 0.8); color: #F9FAFB;
+                            padding: 6px 8px 6px 12px; border-radius: 999px; font-size: 12.5px;
+                        }
+                        .video-player-resume[hidden] { display: none; }
+                        .video-player-resume button {
+                            background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 0;
+                            border-radius: 999px; padding: 3px 10px; font: inherit; font-weight: 600; cursor: pointer;
+                        }
+                        .video-player-resume button:hover { background: rgba(255, 255, 255, 0.24); }
                         .video-player-controls { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0)); padding: 24px 14px 10px; display: flex; flex-direction: column; gap: 6px; transition: opacity 0.2s ease; }
                         .video-player.is-idle .video-player-controls { opacity: 0; pointer-events: none; }
                         .video-player.is-idle { cursor: none; }
@@ -1052,6 +1261,11 @@ new #[Layout('layouts.app')] class extends Component
                 @endonce
 
                     <div class="video-player cs-bleed{{ $youtubeId ? ' is-youtube' : '' }}" id="video-container-{{ $uid }}" tabindex="0">
+                        {{-- Shown when playback picks up where this viewer stopped last time. --}}
+                        <div class="video-player-resume" data-role="resume" hidden>
+                            <span>Resuming at <strong data-role="resume-time"></strong></span>
+                            <button type="button" data-role="resume-restart">Start over</button>
+                        </div>
                         @if($youtubeId)
                             {{-- Streams straight from YouTube: nothing is copied to this server. --}}
                             <div class="video-player-yt"><div id="yt-player-{{ $uid }}"></div></div>
@@ -1234,7 +1448,13 @@ new #[Layout('layouts.app')] class extends Component
                                 };
                             };
 
-                            window.initCoursePlayer = window.initCoursePlayer || function(container, media, startSec, endSec) {
+                            /*
+                             * options.resumeAt: where this viewer stopped last time (seconds), or null.
+                             * options.resumeHandled: the media already starts there (YouTube's start param).
+                             * options.saveUrl: where to POST the position as they watch.
+                             */
+                            window.initCoursePlayer = window.initCoursePlayer || function(container, media, startSec, endSec, options) {
+                                options = options || {};
                                 const el = role => container.querySelector('[data-role="' + role + '"]');
                                 const seekBar = el('seek');
                                 const timeDisplay = el('time');
@@ -1401,6 +1621,69 @@ new #[Layout('layouts.app')] class extends Component
                                     wake(true);
                                 });
 
+                                // Resume: say where playback picks up, with a way back to the start.
+                                const resumeNote = el('resume');
+                                if (resumeNote && options.resumeAt) {
+                                    el('resume-time').textContent = formatTime(Math.max(0, options.resumeAt - (startSec ?? 0)));
+                                    resumeNote.hidden = false;
+                                    let hideTimer = null;
+                                    media.on('play', () => {
+                                        clearTimeout(hideTimer);
+                                        hideTimer = setTimeout(() => { resumeNote.hidden = true; }, 5000);
+                                    });
+                                    el('resume-restart').addEventListener('click', function(event) {
+                                        event.stopPropagation();
+                                        resumeNote.hidden = true;
+                                        media.setTime(startSec ?? 0);
+                                        updateDisplay();
+                                    });
+                                }
+
+                                // Save the position as they watch: every 10s while playing, and on
+                                // pause, seek, end, tab switch and leaving the page. Nothing is saved
+                                // until playback has started, so opening a lesson and leaving can't
+                                // wipe a saved position with 0.
+                                if (options.saveUrl) {
+                                    let hasPlayed = false, lastSaved = null, lastSaveAt = 0;
+                                    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+
+                                    const save = function() {
+                                        if (!hasPlayed || !ready) return;
+                                        const position = media.getTime();
+                                        if (!isFinite(position) || (lastSaved !== null && Math.abs(position - lastSaved) < 1)) return;
+                                        lastSaved = position;
+                                        lastSaveAt = Date.now();
+                                        const duration = media.getDuration();
+                                        fetch(options.saveUrl, {
+                                            method: 'POST',
+                                            keepalive: true,
+                                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                                            body: JSON.stringify({ position: position, total: isFinite(duration) && duration > 0 ? duration : null }),
+                                        }).catch(() => {});
+                                    };
+
+                                    media.on('play', () => { hasPlayed = true; });
+                                    media.on('time', () => { if (!media.isPaused() && Date.now() - lastSaveAt > 10000) save(); });
+                                    media.on('pause', save);
+                                    media.on('ended', save);
+                                    seekBar.addEventListener('change', save);
+
+                                    const onHide = () => { if (document.visibilityState === 'hidden') save(); };
+                                    const onLeave = function() {
+                                        save();
+                                        // wire:navigate swaps the page without unloading it: stop
+                                        // listening once this player is gone.
+                                        if (!container.isConnected) {
+                                            document.removeEventListener('visibilitychange', onHide);
+                                            document.removeEventListener('livewire:navigating', onLeave);
+                                            window.removeEventListener('pagehide', onLeave);
+                                        }
+                                    };
+                                    document.addEventListener('visibilitychange', onHide);
+                                    document.addEventListener('livewire:navigating', onLeave);
+                                    window.addEventListener('pagehide', onLeave);
+                                }
+
                                 // Registered last: a <video> that already has metadata fires this at once.
                                 media.on('ready', function() {
                                     const duration = media.getDuration();
@@ -1408,7 +1691,8 @@ new #[Layout('layouts.app')] class extends Component
                                     if (endSec === null || (duration && endSec > duration)) endSec = duration;
                                     ready = true;
 
-                                    if (startSec > 0) media.setTime(startSec);
+                                    if (options.resumeAt && !options.resumeHandled) media.setTime(options.resumeAt);
+                                    else if (!options.resumeAt && startSec > 0) media.setTime(startSec);
                                     showMuted();
                                     updateDisplay();
                                 });
@@ -1429,13 +1713,22 @@ new #[Layout('layouts.app')] class extends Component
                             let startSec = {{ $startSeconds ?? 'null' }};
                             let endSec = {{ $endSeconds ?? 'null' }};
 
+                            // Where this viewer stopped last time, if it's worth resuming.
+                            const resumeAt = {{ $resumeAt ?? 'null' }};
+
                             @if($youtubeId)
-                                const media = window.coursePlayerYoutubeMedia('yt-player-{{ $uid }}', @js($youtubeId), startSec, endSec, container.querySelector('[data-role="shield"]'));
+                                // YouTube starts at the resume point itself: seeking an unstarted
+                                // YouTube player would make it start playing on its own.
+                                const media = window.coursePlayerYoutubeMedia('yt-player-{{ $uid }}', @js($youtubeId), resumeAt ? Math.floor(resumeAt) : startSec, endSec, container.querySelector('[data-role="shield"]'));
                             @else
                                 const media = window.coursePlayerVideoMedia(document.getElementById('course-video-{{ $uid }}'));
                             @endif
 
-                            window.initCoursePlayer(container, media, startSec, endSec);
+                            window.initCoursePlayer(container, media, startSec, endSec, {
+                                resumeAt: resumeAt,
+                                resumeHandled: {{ $youtubeId ? 'true' : 'false' }},
+                                saveUrl: @js(route('content.position', $singleContent->id)),
+                            });
                         })();
                     </script>
             @elseif($type === 'LinkContent')
@@ -1797,7 +2090,33 @@ new #[Layout('layouts.app')] class extends Component
             </div>
         @endif
 
-        <div class="cs-footer" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB; display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap;">
+        {{-- Desktop: hides while the reader scrolls down and comes back on scrolling up,
+             after a short pause, or at the end of the lesson (see .cs-footer.is-tucked). --}}
+        <div class="cs-footer"
+             x-data="{
+                tucked: false, lastY: 0, idle: null, pane: null,
+                init() {
+                    this.pane = this.$el.closest('.content-read');
+                    if (!this.pane) return;
+                    this.lastY = this.pane.scrollTop;
+                    this.onScroll = () => {
+                        const y = this.pane.scrollTop;
+                        const atEnd = y + this.pane.clientHeight >= this.pane.scrollHeight - 80;
+                        if (atEnd || y < this.lastY - 4) this.tucked = false;
+                        else if (y > this.lastY + 4) this.tucked = true;
+                        this.lastY = y;
+                        clearTimeout(this.idle);
+                        this.idle = setTimeout(() => this.tucked = false, 900);
+                    };
+                    this.pane.addEventListener('scroll', this.onScroll, { passive: true });
+                },
+                destroy() {
+                    this.pane?.removeEventListener('scroll', this.onScroll);
+                    clearTimeout(this.idle);
+                },
+             }"
+             :class="{ 'is-tucked': tucked }"
+             style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB; display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap;">
             <form action="{{ route('content.toggle-complete', $moduleContent->id) }}" method="POST">
                 @csrf
                 @if($moduleContent->isCompletedFor(auth()->user()))
@@ -1805,7 +2124,7 @@ new #[Layout('layouts.app')] class extends Component
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
-                        Completed (Click to unmark)
+                        Completed <span class="cs-unmark-hint">(Click to unmark)</span>
                     </button>
                 @else
                     <button type="submit" style="background-color: #4F46E5; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
@@ -1820,7 +2139,7 @@ new #[Layout('layouts.app')] class extends Component
             @if($this->nextModuleContent)
                 <a href="{{ route('content.show', $this->nextModuleContent->id) }}" wire:navigate
                    style="background-color: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-                    Next: {{ \Illuminate\Support\Str::limit($this->nextModuleContent->label ?? 'Content', 32) }}
+                    <span class="cs-next-label">Next: {{ \Illuminate\Support\Str::limit($this->nextModuleContent->label ?? 'Content', 32) }}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>

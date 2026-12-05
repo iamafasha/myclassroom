@@ -30,4 +30,24 @@ class Module extends Model
             ->filter()
             ->min() ?? $this->created_at;
     }
+
+    /**
+     * How far `$user` has got through this module: lessons completed out of the total.
+     * Load `moduleContents.progress` (scoped to the user) first to avoid a query per lesson.
+     *
+     * @return array{completed: int, total: int, percent: int}
+     */
+    public function progressFor($user): array
+    {
+        $total = $this->moduleContents->count();
+        $completed = $this->moduleContents
+            ->filter(fn (ModuleContent $moduleContent) => $moduleContent->isCompletedFor($user))
+            ->count();
+
+        return [
+            'completed' => $completed,
+            'total' => $total,
+            'percent' => $total > 0 ? (int) round($completed / $total * 100) : 0,
+        ];
+    }
 }

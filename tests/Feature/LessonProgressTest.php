@@ -158,3 +158,20 @@ it('completes a lesson for the student who submits an exercise', function () {
     expect($lesson->fresh()->isCompletedFor($student))->toBeTrue()
         ->and($lesson->fresh()->isCompletedFor($owner))->toBeFalse();
 });
+
+it('shows each person their own progress on the module card', function () {
+    ['owner' => $owner, 'student' => $student, 'course' => $course, 'module' => $module, 'lessons' => $lessons] = seedProgressCourse();
+
+    $lessons['Lesson One']->markCompletedFor($student);
+
+    expect($module->fresh()->progressFor($student))->toBe(['completed' => 1, 'total' => 2, 'percent' => 50])
+        ->and($module->fresh()->progressFor($owner))->toBe(['completed' => 0, 'total' => 2, 'percent' => 0]);
+
+    Livewire::actingAs($student)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+        ->assertSee('1 of 2 lessons completed')
+        ->call('toggleComplete', $lessons['Lesson Two']->id)
+        ->assertSee('2 of 2 lessons completed');
+
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+        ->assertSee('0 of 2 lessons completed');
+});

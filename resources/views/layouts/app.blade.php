@@ -274,6 +274,29 @@
 
             .module-date { font-size: 10px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.5px; }
 
+            /* The learner's own progress through a module: "2/5" in the header and a thin
+               bar along the bottom of the card, both turning green once every lesson is done. */
+            .module-progress-count {
+                display: inline-flex; align-items: center; gap: 3px;
+                font-size: 10.5px; font-weight: 600; color: #6B7280;
+                font-variant-numeric: tabular-nums;
+            }
+            .module-progress-count.done { color: #16A34A; }
+            .module-progress {
+                margin-top: 10px;
+                height: 4px;
+                background: rgba(17, 24, 39, 0.08);
+                border-radius: 9999px;
+                overflow: hidden;
+            }
+            .module-progress-fill {
+                height: 100%;
+                background: #2563EB;
+                border-radius: 9999px;
+                transition: width 0.3s ease;
+            }
+            .module-progress-fill.done { background: #16A34A; }
+
             /* Study date chip on a content row: muted when it is just the day the content
                was added, accented once the owner has planned a start date for it. */
             .content-date {
@@ -300,13 +323,52 @@
             .meta-contents { color: #EF4444; }
             .meta-videos { color: #10B981; }
 
+            /* Every module card has the same shape: date + progress count on top, the title
+               taking the full width (clamped to two lines) with the owner's content count
+               pinned to the right, then the progress bar. */
             .module-body {
                 display: flex;
                 justify-content: space-between;
-                align-items: flex-end;
+                align-items: center;
+                gap: 10px;
             }
 
-            .module-title { font-weight: 600; font-size: 13.5px; color: #111827; max-width: 75%; }
+            .module-title {
+                flex: 1;
+                min-width: 0;
+                font-weight: 600; font-size: 13.5px; line-height: 1.35; color: #111827;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+                overflow-wrap: anywhere;
+            }
+
+            .module-count {
+                flex-shrink: 0;
+                min-width: 24px;
+                text-align: center;
+                font-size: 11px; font-weight: 600; color: #4B5563;
+                background: #F3F4F6; border: 1px solid #E5E7EB;
+                border-radius: 999px; padding: 1px 8px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* Owner tools sit in the card's top row, always visible but muted so they
+               don't compete with the title; they take full colour on hover. */
+            .module-header { align-items: center; }
+            .module-header-end { display: flex; align-items: center; gap: 8px; }
+            .module-actions { display: flex; align-items: center; gap: 2px; }
+            .module-action {
+                display: flex; align-items: center; justify-content: center;
+                width: 24px; height: 24px;
+                background: transparent; border: none; border-radius: 4px;
+                padding: 0; cursor: pointer; color: #9CA3AF;
+                transition: background 0.15s, color 0.15s;
+            }
+            .module-action svg { width: 14px; height: 14px; }
+            .module-action:hover, .module-action:focus-visible { background: rgba(17, 24, 39, 0.06); color: #111827; }
+            .module-action.danger:hover, .module-action.danger:focus-visible { background: #FEF2F2; color: #EF4444; }
             .active .module-title { color: #2563EB; }
 
             .content-header { margin-bottom: 20px; }

@@ -254,3 +254,74 @@ it('walks through modules with the carousel', function () {
         ->call('nextModule')
         ->assertDontSee('Frontend 1: Intro to HTML');
 });
+
+it('shows a pick-up card for each class the user is in', function () {
+    $teacher = \App\Models\User::factory()->create();
+    $student = \App\Models\User::factory()->create();
+
+    foreach (['Math Class' => 'Algebra lesson', 'Physics Class' => 'Motion lesson', 'Empty Class' => null] as $classTitle => $lessonLabel) {
+        $classroom = \App\Models\Classroom::create(['title' => $classTitle, 'admin_id' => $teacher->id]);
+        $classroom->users()->attach($student->id);
+
+        if (! $lessonLabel) {
+            continue;
+        }
+
+        $course = \App\Models\Course::create(['title' => $classTitle . ' course', 'slug' => \Illuminate\Support\Str::slug($classTitle), 'created_by' => $teacher->id]);
+        $classroom->courses()->attach($course->id);
+        $module = \App\Models\Module::create(['course_id' => $course->id, 'title' => 'M', 'slug' => 'm-' . $course->id, 'sort_order' => 1]);
+        \App\Models\ModuleContent::create(['module_id' => $module->id, 'label' => $lessonLabel, 'sort_order' => 1]);
+    }
+
+    // Every class: one card each, labelled, and none for the class with nothing in it.
+    $this->actingAs($student)->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder(['Math Class', 'Algebra lesson'])
+        ->assertSeeInOrder(['Physics Class', 'Motion lesson'])
+        ->assertDontSee('class="resume-class">Empty Class', false);
+
+    // One class picked: just its card.
+    $math = \App\Models\Classroom::where('title', 'Math Class')->first();
+    \Livewire\Livewire::actingAs($student)->test('home', ['classroomId' => $math->id])
+        ->assertSee('Algebra lesson')
+        ->assertDontSee('Motion lesson');
+});
+
+it('reopens the class the user last opened', function () {
+    $teacher = \App\Models\User::factory()->create();
+    $student = \App\Models\User::factory()->create();
+
+    $classes = collect(['Math Class', 'Physics Class'])->map(function ($title) use ($teacher, $student) {
+        $classroom = \App\Models\Classroom::create(['title' => $title, 'admin_id' => $teacher->id]);
+        $classroom->users()->attach($student->id);
+
+        return $classroom;
+    });
+
+    // Picking a class on the home screen is remembered…
+    \Livewire\Livewire::actingAs($student)->test('home')
+        ->call('selectClassroom', $classes[1]->id);
+    expect($student->fresh()->last_classroom_id)->toBe($classes[1]->id);
+
+    // …and the home screen and dashboard both reopen on it.
+    \Livewire\Livewire::actingAs($student->fresh())->test('home')
+        ->assertSet('classroomId', $classes[1]->id);
+    \Livewire\Livewire::actingAs($student->fresh())->test('classroom-dashboard')
+        ->assertSet('classroomId', $classes[1]->id);
+
+    // Opening another class's dashboard makes that the one to come back to.
+    $this->actingAs($student->fresh())->get(route('dashboard', ['class' => $classes[0]->id]))->assertOk();
+    expect($student->fresh()->last_classroom_id)->toBe($classes[0]->id);
+
+    // "All classes" is remembered as a choice too.
+    \Livewire\Livewire::actingAs($student->fresh())->test('home')
+        ->call('selectClassroom', null);
+    \Livewire\Livewire::actingAs($student->fresh())->test('home')
+        ->assertSet('classroomId', null);
+
+    // A class they've left is ignored.
+    $student->fresh()->rememberClassroom($classes[1]->id);
+    $classes[1]->users()->detach($student->id);
+    \Livewire\Livewire::actingAs($student->fresh())->test('home')
+        ->assertSet('classroomId', $classes[0]->id);
+});

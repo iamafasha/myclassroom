@@ -63,9 +63,22 @@ new #[Layout('layouts.app')] class extends Component
             }
         }
 
+        // No class or course in the link: reopen the class they last had open, if still theirs.
+        if (! $this->classroomId && ! $course) {
+            $lastId = auth()->user()->last_classroom_id;
+            if ($lastId && $this->classrooms->contains('id', $lastId)) {
+                $this->classroomId = (int) $lastId;
+            }
+        }
+
         // Someone in just one class never has to choose it.
         if (! $this->classroomId && ! $course && $this->classrooms->count() === 1) {
             $this->classroomId = $this->classrooms->first()->id;
+        }
+
+        // Opening a class here makes it the one to come back to.
+        if ($this->classroomId) {
+            auth()->user()->rememberClassroom($this->classroomId);
         }
 
         if (! $this->selectedCourseId && ! $this->needsClassPick) {
@@ -295,7 +308,7 @@ new #[Layout('layouts.app')] class extends Component
 
         if ($moduleContent) {
             $moduleContent->toggleCompletedFor(auth()->user());
-            unset($this->contents);
+            unset($this->contents, $this->modules);
         }
     }
 
@@ -511,7 +524,11 @@ new #[Layout('layouts.app')] class extends Component
             return collect();
         }
         return Module::where('course_id', $this->selectedCourseId)
-            ->with('moduleContents')
+            ->with([
+                'moduleContents',
+                // Only this user's progress, so each module card shows their own completion.
+                'moduleContents.progress' => fn ($query) => $query->where('user_id', auth()->id()),
+            ])
             ->withCount('moduleContents')
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
@@ -750,46 +767,61 @@ new #[Layout('layouts.app')] class extends Component
                      @endif
                      class="module-card design group {{ $selectedModuleId == $module->id ? 'active' : '' }}" 
                      style="position: relative; cursor: pointer; user-select: none; transition: all 0.2s;">
+                    @php $moduleProgress = $module->progressFor(auth()->user()); @endphp
                     <div class="module-header">
                         {{-- Mirrors the first date planned across this module's contents. --}}
                         <div class="module-date">{{ $module->startDate()->format('d F') }}</div>
-                    </div>
-                    <div class="module-body" style="display: flex; justify-content: space-between; align-items: center;">
-                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-                            <div class="module-title">{{ $module->title }}</div>
+                        <div class="module-header-end">
+                            {{-- Only on the open module, so the list stays clean. --}}
+                            @if($this->canManageCourse && $selectedModuleId == $module->id)
+                                <div class="module-actions">
+                                    <button type="button" @mousedown.stop wire:click.stop.prevent="moveModuleUp({{ $module->id }})" class="module-action" title="Move Module Up">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" @mousedown.stop wire:click.stop.prevent="moveModuleDown({{ $module->id }})" class="module-action" title="Move Module Down">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" @mousedown.stop wire:click.stop.prevent="editModule({{ $module->id }})" class="module-action" title="Edit Module">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" @mousedown.stop wire:click.stop.prevent="deleteModule({{ $module->id }})" wire:confirm="Are you sure you want to delete this module and its contents?" class="module-action danger" title="Delete Module">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            @endif
+                            @if($moduleProgress['total'] > 0)
+                                <div class="module-progress-count {{ $moduleProgress['completed'] === $moduleProgress['total'] ? 'done' : '' }}"
+                                     title="{{ $moduleProgress['completed'] }} of {{ $moduleProgress['total'] }} lessons completed">
+                                    @if($moduleProgress['completed'] === $moduleProgress['total'])
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                                    @endif
+                                    {{ $moduleProgress['completed'] }}/{{ $moduleProgress['total'] }}
+                                </div>
+                            @endif
                             @if($this->canManageCourse)
                                 {{-- Content count, shown to the course owner only. --}}
-                                <span title="{{ $module->module_contents_count }} content item(s) in this module"
-                                      style="flex-shrink: 0; font-size: 11px; font-weight: 600; color: #4B5563; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 999px; padding: 1px 8px;">
+                                <span class="module-count" title="{{ $module->module_contents_count }} content item(s) in this module">
                                     {{ $module->module_contents_count }}
                                 </span>
                             @endif
                         </div>
-                        <div style="display: flex; align-items: center; gap: 4px;">
-                            @if($this->canManageCourse)
-                            <button type="button" wire:click.stop="moveModuleUp({{ $module->id }})" class="opacity-0 group-hover:opacity-100 transition-opacity" style="background: #F3F4F6; border: none; border-radius: 4px; padding: 4px; cursor: pointer; color: #4B5563; display: flex; align-items: center; justify-content: center;" title="Move Module Up">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                                </svg>
-                            </button>
-                            <button type="button" wire:click.stop="moveModuleDown({{ $module->id }})" class="opacity-0 group-hover:opacity-100 transition-opacity" style="background: #F3F4F6; border: none; border-radius: 4px; padding: 4px; cursor: pointer; color: #4B5563; display: flex; align-items: center; justify-content: center;" title="Move Module Down">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-                            <button type="button" @mousedown.stop wire:click.stop.prevent="editModule({{ $module->id }})" class="opacity-0 group-hover:opacity-100 transition-opacity" style="background: #F3F4F6; border: none; border-radius: 4px; padding: 4px; cursor: pointer; color: #4B5563; display: flex; align-items: center; justify-content: center;" title="Edit Module">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </button>
-                            <button type="button" wire:click.stop="deleteModule({{ $module->id }})" wire:confirm="Are you sure you want to delete this module and its contents?" class="opacity-0 group-hover:opacity-100 transition-opacity" style="background: none; border: none; cursor: pointer; color: #EF4444; padding: 4px;" title="Delete Module">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                            @endif
-                        </div>
                     </div>
+                    <div class="module-body">
+                        <div class="module-title" title="{{ $module->title }}">{{ $module->title }}</div>
+                    </div>
+                    @if($moduleProgress['total'] > 0)
+                        <div class="module-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $moduleProgress['percent'] }}">
+                            <div class="module-progress-fill {{ $moduleProgress['percent'] === 100 ? 'done' : '' }}" style="width: {{ $moduleProgress['percent'] }}%;"></div>
+                        </div>
+                    @endif
                 </a>
             @endforeach
 

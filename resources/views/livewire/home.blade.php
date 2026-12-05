@@ -28,10 +28,21 @@ new #[Layout('layouts.app')] class extends Component
             $this->classroomId = null;
         }
 
+        // No class in the link: reopen the one they last had open, if they're still in it.
+        // Picking "All classes" stores no class, so that choice comes back too.
+        if (! $this->classroomId) {
+            $lastId = auth()->user()->last_classroom_id;
+            if ($lastId && $this->classrooms->contains('id', $lastId)) {
+                $this->classroomId = (int) $lastId;
+            }
+        }
+
         // When the user belongs to just one class, default to it so its syllabus order applies automatically.
         if (! $this->classroomId && $this->classrooms->count() === 1) {
             $this->classroomId = $this->classrooms->first()->id;
         }
+
+        auth()->user()->rememberClassroom($this->classroomId);
 
         $this->focusLatestModule();
     }
@@ -39,9 +50,10 @@ new #[Layout('layouts.app')] class extends Component
     public function selectClassroom(?int $classroomId)
     {
         $this->classroomId = $classroomId && $this->classrooms->contains('id', $classroomId) ? $classroomId : null;
+        auth()->user()->rememberClassroom($this->classroomId);
 
         // The old cursor points into a different list of modules now.
-        unset($this->courses, $this->courseIds, $this->modules, $this->latestModule, $this->lessonTotals, $this->currentClassroom, $this->upcomingClasses, $this->latestPastClass);
+        unset($this->courses, $this->courseIds, $this->modules, $this->latestModule, $this->lessonTotals, $this->currentClassroom, $this->upcomingClasses, $this->latestPastClass, $this->nextLesson, $this->resumeCards);
         $this->focusLatestModule();
     }
 
@@ -263,8 +275,58 @@ new #[Layout('layouts.app')] class extends Component
     #[Computed]
     public function nextLesson()
     {
-        return $this->lessonQuery()->whereDoesntHave('progress', $this->finishedByMe())->first()
-            ?? $this->lessonQuery()->first();
+        return $this->nextLessonIn($this->courseIds);
+    }
+
+    /** First unfinished lesson in the given courses, or their first lesson once all are done. */
+    private function nextLessonIn($courseIds): ?ModuleContent
+    {
+        if (collect($courseIds)->isEmpty()) {
+            return null;
+        }
+
+        return $this->lessonQuery($courseIds)->whereDoesntHave('progress', $this->finishedByMe())->first()
+            ?? $this->lessonQuery($courseIds)->first();
+    }
+
+    /**
+     * "Pick up where you left off" cards. Looking at every class with more than one to
+     * choose from, there is one per class (plus one for courses of the user's own that no
+     * class teaches), each pointing at that class's next lesson. A class with nothing to
+     * study yet gets no card. Otherwise, a single card for the screen as a whole.
+     *
+     * @return \Illuminate\Support\Collection<int, array{classroom: ?Classroom, label: ?string, lesson: ?ModuleContent}>
+     */
+    #[Computed]
+    public function resumeCards()
+    {
+        $single = collect([['classroom' => $this->currentClassroom, 'label' => null, 'lesson' => $this->nextLesson]]);
+
+        if ($this->classroomId || $this->classrooms->count() < 2) {
+            return $single;
+        }
+
+        $courses = $this->courses->loadMissing('classrooms:id');
+        $myClassIds = $this->classrooms->pluck('id');
+
+        $cards = $this->classrooms->map(fn (Classroom $classroom) => [
+            'classroom' => $classroom,
+            'label' => $classroom->title,
+            'lesson' => $this->nextLessonIn(
+                $courses->filter(fn ($course) => $course->classrooms->contains('id', $classroom->id))->pluck('id')
+            ),
+        ]);
+
+        $ownCourseIds = $courses
+            ->filter(fn ($course) => $course->classrooms->pluck('id')->intersect($myClassIds)->isEmpty())
+            ->pluck('id');
+
+        $cards->push(['classroom' => null, 'label' => 'Your own courses', 'lesson' => $this->nextLessonIn($ownCourseIds)]);
+
+        $cards = $cards->filter(fn ($card) => $card['lesson'])->values();
+
+        // Nothing anywhere: fall back to the single card and its empty state.
+        return $cards->isEmpty() ? $single : $cards;
     }
 
     /** The most recent live class that has already ended, for the "latest class" band. */
@@ -286,12 +348,12 @@ new #[Layout('layouts.app')] class extends Component
             ->first(fn ($class) => $class->status() === 'ended');
     }
 
-    private function lessonQuery()
+    private function lessonQuery($courseIds = null)
     {
         return ModuleContent::with(['contents.contentable', 'module.course'])
             ->join('modules', 'modules.id', '=', 'module_contents.module_id')
             ->join('courses', 'courses.id', '=', 'modules.course_id')
-            ->whereIn('modules.course_id', $this->courseIds)
+            ->whereIn('modules.course_id', $courseIds ?? $this->courseIds)
             ->orderBy('courses.title')
             ->orderBy('modules.sort_order')
             ->orderBy('modules.id')
@@ -455,7 +517,14 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         /* Hero: pick up where you left off */
-        .resume-card { display: flex; align-items: stretch; overflow: hidden; margin-bottom: 28px; }
+        .resume-stack { display: grid; gap: 12px; margin-bottom: 28px; }
+        .resume-card { display: flex; align-items: stretch; overflow: hidden; }
+        /* Which class a card belongs to, when there is one card per class. */
+        .resume-class {
+            display: inline-block; vertical-align: 2px; margin-left: 8px;
+            font-size: 11px; font-weight: 700; color: #4338CA;
+            background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 999px; padding: 1px 8px;
+        }
 
         .resume-art {
             width: 130px;
@@ -723,62 +792,71 @@ new #[Layout('layouts.app')] class extends Component
             @endif
         </div>
 
-        {{-- Pick up where you left off --}}
-        @php $nextLesson = $this->nextLesson; @endphp
-        <div class="home-card resume-card">
-            <div class="resume-art">
-                <div class="resume-art-badge">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
+        {{-- Pick up where you left off: one card per class when looking at every class. --}}
+        <div class="resume-stack">
+        @foreach($this->resumeCards as $resumeCard)
+            @php $nextLesson = $resumeCard['lesson']; @endphp
+            <div class="home-card resume-card">
+                <div class="resume-art">
+                    <div class="resume-art-badge">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <div class="resume-bars">
+                        @foreach([10, 18, 26, 14, 22, 12, 20] as $height)
+                            <span style="height: {{ $height }}px;"></span>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="resume-bars">
-                    @foreach([10, 18, 26, 14, 22, 12, 20] as $height)
-                        <span style="height: {{ $height }}px;"></span>
-                    @endforeach
-                </div>
-            </div>
 
-            <div class="resume-body">
-                <div class="resume-copy">
+                <div class="resume-body">
+                    <div class="resume-copy">
+                        @if($nextLesson)
+                            <div class="resume-title">
+                                {{ $nextLesson->isCompletedFor(auth()->user()) ? 'Revisit your last lesson' : 'Pick up where you left off' }}
+                                @if($resumeCard['label'])
+                                    <span class="resume-class">{{ $resumeCard['label'] }}</span>
+                                @endif
+                            </div>
+                            <div class="resume-eyebrow">{{ $this->lessonKind($nextLesson) }} · {{ $nextLesson->module?->course?->title }}</div>
+                            <div class="resume-context">"{{ $nextLesson->label ?? 'Untitled lesson' }}"</div>
+                        @elseif($this->currentClassroom)
+                            <div class="resume-title">No lessons in this class yet</div>
+                            <div class="resume-eyebrow">{{ $this->currentClassroom->title }}</div>
+                            <div class="resume-context">Switch to another class, or wait for the teacher to publish content.</div>
+                        @else
+                            <div class="resume-title">Nothing to study yet</div>
+                            <div class="resume-eyebrow">Get started</div>
+                            <div class="resume-context">Join a class or create a course to fill your dashboard.</div>
+                        @endif
+                    </div>
+
                     @if($nextLesson)
-                        <div class="resume-title">{{ $nextLesson->isCompletedFor(auth()->user()) ? 'Revisit your last lesson' : 'Pick up where you left off' }}</div>
-                        <div class="resume-eyebrow">{{ $this->lessonKind($nextLesson) }} · {{ $nextLesson->module?->course?->title }}</div>
-                        <div class="resume-context">"{{ $nextLesson->label ?? 'Untitled lesson' }}"</div>
+                        <a href="{{ route('content.show', $nextLesson->id) }}" wire:navigate class="btn-primary">
+                            {{ $nextLesson->isCompletedFor(auth()->user()) ? 'Review' : 'Continue' }}
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
                     @elseif($this->currentClassroom)
-                        <div class="resume-title">No lessons in this class yet</div>
-                        <div class="resume-eyebrow">{{ $this->currentClassroom->title }}</div>
-                        <div class="resume-context">Switch to another class, or wait for the teacher to publish content.</div>
+                        <button type="button" wire:click="selectClassroom(null)" class="btn-primary">
+                            Show all classes
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
                     @else
-                        <div class="resume-title">Nothing to study yet</div>
-                        <div class="resume-eyebrow">Get started</div>
-                        <div class="resume-context">Join a class or create a course to fill your dashboard.</div>
+                        <a href="{{ route('classes.index') }}" wire:navigate class="btn-primary">
+                            Browse classes
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
                     @endif
                 </div>
-
-                @if($nextLesson)
-                    <a href="{{ route('content.show', $nextLesson->id) }}" wire:navigate class="btn-primary">
-                        {{ $nextLesson->isCompletedFor(auth()->user()) ? 'Review' : 'Continue' }}
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </a>
-                @elseif($this->currentClassroom)
-                    <button type="button" wire:click="selectClassroom(null)" class="btn-primary">
-                        Show all classes
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </button>
-                @else
-                    <a href="{{ route('classes.index') }}" wire:navigate class="btn-primary">
-                        Browse classes
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </a>
-                @endif
             </div>
+        @endforeach
         </div>
 
         {{-- Your latest class: the most recent live class that has ended --}}

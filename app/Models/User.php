@@ -22,6 +22,19 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    /**
+     * Remembers the class the user has open (null: all classes), so the home screen and
+     * dashboard reopen on it next time, on any device. Only writes when it changes.
+     */
+    public function rememberClassroom(?int $classroomId): void
+    {
+        if ((int) $this->last_classroom_id === (int) $classroomId) {
+            return;
+        }
+
+        $this->forceFill(['last_classroom_id' => $classroomId])->saveQuietly();
+    }
+
     protected function casts(): array
     {
         return [
