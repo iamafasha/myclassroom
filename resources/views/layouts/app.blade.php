@@ -8,17 +8,18 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        @include('partials.theme')
         @livewireStyles
         <style>
             :root {
                 --sidebar-width: 72px;
                 --panel-list-width: 420px;
-                --bg-main: #ffffff;
-                --bg-shell: #F3F1F6;
-                --text-primary: #111827;
-                --text-secondary: #6B7280;
-                --primary-blue: #2563EB;
-                --border-color: #E5E7EB;
+                --bg-main: rgb(var(--c-white));
+                --bg-shell: rgb(var(--c-shell));
+                --text-primary: rgb(var(--c-gray-900));
+                --text-secondary: rgb(var(--c-gray-500));
+                --primary-blue: rgb(var(--c-blue-600));
+                --border-color: rgb(var(--c-gray-200));
             }
 
             * { box-sizing: border-box; }
@@ -39,7 +40,7 @@
 
             .sidebar {
                 width: var(--sidebar-width);
-                background-color: #ffffff;
+                background-color: rgb(var(--c-white));
                 border-radius: 20px;
                 display: flex;
                 flex-direction: column;
@@ -82,21 +83,60 @@
                 border-radius: 13px;
                 border: none;
                 background: transparent;
-                color: #9CA3AF;
+                color: rgb(var(--c-gray-400));
                 cursor: pointer;
                 position: relative;
                 transition: background-color 0.15s, color 0.15s;
             }
 
             .sidebar-item.active {
-                background-color: #111827;
+                background-color: rgb(var(--s-gray-900));
                 color: #ffffff;
             }
 
             .sidebar-item:hover:not(.active) {
-                background-color: #F3F4F6;
-                color: #374151;
+                background-color: rgb(var(--c-gray-100));
+                color: rgb(var(--c-gray-700));
             }
+
+            /* Phone-only pieces of the nav (labels, More button, More sheet). */
+            .sidebar-label,
+            .nav-more,
+            .more-sheet-root { display: none !important; }
+
+            /* Theme picker: opens beside the rail on desktop, above the bar on phones. */
+            .theme-menu {
+                position: absolute;
+                left: calc(100% + 14px);
+                bottom: 0;
+                z-index: 60;
+                width: 160px;
+                padding: 6px;
+                background: rgb(var(--c-white));
+                border: 1px solid rgb(var(--c-gray-200));
+                border-radius: 12px;
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+            }
+
+            .theme-menu-option {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 8px 10px;
+                border: none;
+                border-radius: 8px;
+                background: transparent;
+                color: rgb(var(--c-gray-700));
+                font: inherit;
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                text-align: left;
+            }
+
+            .theme-menu-option:hover { background: rgb(var(--c-gray-100)); }
+            .theme-menu-option.selected { color: rgb(var(--c-gray-900)); font-weight: 600; }
 
             .main-layout {
                 display: flex;
@@ -109,7 +149,7 @@
 
             .panel-list {
                 width: var(--panel-list-width);
-                background-color: #F9FAFB;
+                background-color: rgb(var(--c-gray-50));
                 border-right: 1px solid var(--border-color);
                 display: flex;
                 flex-direction: column;
@@ -130,8 +170,8 @@
                 width: 100%;
                 padding: 10px 15px;
                 border-radius: 8px;
-                border: 1px solid #D1D5DB;
-                background: #F3F4F6;
+                border: 1px solid rgb(var(--c-gray-300));
+                background: rgb(var(--c-gray-100));
                 font-size: 13px;
                 font-weight: 500;
                 appearance: none;
@@ -147,8 +187,8 @@
                 left: 0;
                 right: 0;
                 z-index: 50;
-                background: #ffffff;
-                border: 1px solid #D1D5DB;
+                background: rgb(var(--c-white));
+                border: 1px solid rgb(var(--c-gray-300));
                 border-radius: 8px;
                 margin-top: 4px;
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -166,17 +206,17 @@
             }
 
             .custom-select-option:not(:last-child) {
-                border-bottom: 1px solid #F3F4F6;
+                border-bottom: 1px solid rgb(var(--c-gray-100));
             }
 
             .custom-select-option:hover {
-                background-color: #EFF6FF;
-                color: #2563EB;
+                background-color: rgb(var(--c-blue-50));
+                color: rgb(var(--c-blue-600));
             }
 
             .custom-select-option.selected {
-                background-color: #EFF6FF;
-                color: #2563EB;
+                background-color: rgb(var(--c-blue-50));
+                color: rgb(var(--c-blue-600));
                 font-weight: 600;
             }
 
@@ -185,8 +225,8 @@
             }
 
             .progress-card {
-                background: #ffffff;
-                border: 1px solid #FEE2E2;
+                background: rgb(var(--c-white));
+                border: 1px solid rgb(var(--c-red-100));
                 border-radius: 12px;
                 padding: 20px;
                 box-shadow: 0 1px 2px rgba(0,0,0,0.05);
@@ -195,14 +235,14 @@
             .progress-bar-wrapper {
                 position: relative;
                 height: 8px;
-                background-color: #FEE2E2;
+                background-color: rgb(var(--c-red-100));
                 border-radius: 4px;
                 margin: 25px 0 15px;
             }
 
             .progress-bar-fill {
                 height: 100%;
-                background-color: #EF4444;
+                background-color: rgb(var(--c-red-500));
                 border-radius: 4px;
                 width: 21%;
             }
@@ -212,7 +252,7 @@
                 top: -30px;
                 left: 21%;
                 transform: translateX(-50%);
-                background-color: #EF4444;
+                background-color: rgb(var(--c-red-500));
                 color: white;
                 padding: 2px 8px;
                 border-radius: 4px;
@@ -228,19 +268,19 @@
                 transform: translateX(-50%);
                 border-left: 4px solid transparent;
                 border-right: 4px solid transparent;
-                border-top: 4px solid #EF4444;
+                border-top: 4px solid rgb(var(--c-red-500));
             }
 
             .total-info {
                 text-align: center;
                 font-size: 12px;
-                color: #4B5563;
-                background: #F9FAFB;
+                color: rgb(var(--c-gray-600));
+                background: rgb(var(--c-gray-50));
                 padding: 4px 10px;
                 border-radius: 20px;
                 width: fit-content;
                 margin: 0 auto;
-                border: 1px solid #E5E7EB;
+                border: 1px solid rgb(var(--c-gray-200));
             }
 
             .module-list {
@@ -261,9 +301,9 @@
 
             .module-card:active { transform: scale(0.99); }
 
-            .module-card.js { background-color: #FEF2F2; border-color: #FEE2E2; }
-            .module-card.design { background-color: #F0FDF4; border-color: #DCFCE7; }
-            .module-card.active { background-color: #ffffff; border-color: #2563EB; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1); }
+            .module-card.js { background-color: rgb(var(--c-red-50)); border-color: rgb(var(--c-red-100)); }
+            .module-card.design { background-color: rgb(var(--c-green-50)); border-color: rgb(var(--c-green-100)); }
+            .module-card.active { background-color: rgb(var(--c-white)); border-color: rgb(var(--c-blue-600)); box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1); }
 
             .module-header {
                 display: flex;
@@ -272,20 +312,20 @@
                 margin-bottom: 4px;
             }
 
-            .module-date { font-size: 10px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.5px; }
+            .module-date { font-size: 10px; color: rgb(var(--c-gray-400)); text-transform: uppercase; letter-spacing: 0.5px; }
 
             /* The learner's own progress through a module: "2/5" in the header and a thin
                bar along the bottom of the card, both turning green once every lesson is done. */
             .module-progress-count {
                 display: inline-flex; align-items: center; gap: 3px;
-                font-size: 10.5px; font-weight: 600; color: #6B7280;
+                font-size: 10.5px; font-weight: 600; color: rgb(var(--c-gray-500));
                 font-variant-numeric: tabular-nums;
             }
-            .module-progress-count.done { color: #16A34A; }
+            .module-progress-count.done { color: rgb(var(--c-green-600)); }
             .module-progress {
                 margin-top: 10px;
                 height: 4px;
-                background: rgba(17, 24, 39, 0.08);
+                background: rgb(var(--c-gray-900) / 0.08);
                 border-radius: 9999px;
                 overflow: hidden;
             }
@@ -301,7 +341,7 @@
                was added, accented once the owner has planned a start date for it. */
             .content-date {
                 font-size: 10px;
-                color: #9CA3AF;
+                color: rgb(var(--c-gray-400));
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
                 display: inline-flex;
@@ -310,9 +350,9 @@
             }
 
             .content-date.planned {
-                color: #4338CA;
-                background: #EEF2FF;
-                border: 1px solid #C7D2FE;
+                color: rgb(var(--c-indigo-700));
+                background: rgb(var(--c-indigo-50));
+                border: 1px solid rgb(var(--c-indigo-200));
                 border-radius: 9999px;
                 padding: 2px 8px;
                 font-weight: 700;
@@ -320,8 +360,8 @@
 
             .module-meta-right { font-size: 10px; text-align: right; }
             .meta-item { margin-bottom: 2px; }
-            .meta-contents { color: #EF4444; }
-            .meta-videos { color: #10B981; }
+            .meta-contents { color: rgb(var(--c-red-500)); }
+            .meta-videos { color: rgb(var(--c-emerald-500)); }
 
             /* Every module card has the same shape: date + progress count on top, the title
                taking the full width (clamped to two lines) with the owner's content count
@@ -336,7 +376,7 @@
             .module-title {
                 flex: 1;
                 min-width: 0;
-                font-weight: 600; font-size: 13.5px; line-height: 1.35; color: #111827;
+                font-weight: 600; font-size: 13.5px; line-height: 1.35; color: rgb(var(--c-gray-900));
                 display: -webkit-box;
                 -webkit-line-clamp: 2;
                 -webkit-box-orient: vertical;
@@ -348,8 +388,8 @@
                 flex-shrink: 0;
                 min-width: 24px;
                 text-align: center;
-                font-size: 11px; font-weight: 600; color: #4B5563;
-                background: #F3F4F6; border: 1px solid #E5E7EB;
+                font-size: 11px; font-weight: 600; color: rgb(var(--c-gray-600));
+                background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200));
                 border-radius: 999px; padding: 1px 8px;
                 font-variant-numeric: tabular-nums;
             }
@@ -363,22 +403,22 @@
                 display: flex; align-items: center; justify-content: center;
                 width: 24px; height: 24px;
                 background: transparent; border: none; border-radius: 4px;
-                padding: 0; cursor: pointer; color: #9CA3AF;
+                padding: 0; cursor: pointer; color: rgb(var(--c-gray-400));
                 transition: background 0.15s, color 0.15s;
             }
             .module-action svg { width: 14px; height: 14px; }
-            .module-action:hover, .module-action:focus-visible { background: rgba(17, 24, 39, 0.06); color: #111827; }
-            .module-action.danger:hover, .module-action.danger:focus-visible { background: #FEF2F2; color: #EF4444; }
-            .active .module-title { color: #2563EB; }
+            .module-action:hover, .module-action:focus-visible { background: rgb(var(--c-gray-900) / 0.06); color: rgb(var(--c-gray-900)); }
+            .module-action.danger:hover, .module-action.danger:focus-visible { background: rgb(var(--c-red-50)); color: rgb(var(--c-red-500)); }
+            .active .module-title { color: rgb(var(--c-blue-600)); }
 
             .content-header { margin-bottom: 20px; }
-            .content-breadcrumb { font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; margin-bottom: 8px; }
-            .content-title { font-size: 24px; font-weight: 800; color: #111827; margin: 0; }
+            .content-breadcrumb { font-size: 11px; font-weight: 700; color: rgb(var(--c-gray-500)); text-transform: uppercase; margin-bottom: 8px; }
+            .content-title { font-size: 24px; font-weight: 800; color: rgb(var(--c-gray-900)); margin: 0; }
 
             .tabs-container {
                 display: flex;
                 gap: 30px;
-                border-bottom: 1px solid #F3F4F6;
+                border-bottom: 1px solid rgb(var(--c-gray-100));
                 margin-bottom: 30px;
                 margin-top: 20px;
             }
@@ -387,7 +427,7 @@
                 padding: 10px 0;
                 font-size: 12px;
                 font-weight: 700;
-                color: #6B7280;
+                color: rgb(var(--c-gray-500));
                 cursor: pointer;
                 text-transform: uppercase;
                 border-bottom: 2px solid transparent;
@@ -395,8 +435,8 @@
             }
 
             .tab-item.active {
-                color: #2563EB;
-                border-bottom-color: #2563EB;
+                color: rgb(var(--c-blue-600));
+                border-bottom-color: rgb(var(--c-blue-600));
             }
 
             .contents-list {
@@ -406,8 +446,8 @@
             }
 
             .content-card {
-                background: #ffffff;
-                border: 1px solid #E5E7EB;
+                background: rgb(var(--c-white));
+                border: 1px solid rgb(var(--c-gray-200));
                 border-radius: 12px;
                 padding: 20px;
                 display: flex;
@@ -429,7 +469,7 @@
             .content-name {
                 font-size: 15px;
                 font-weight: 700;
-                color: #1F2937;
+                color: rgb(var(--c-gray-800));
             }
 
             .content-details {
@@ -437,7 +477,7 @@
                 gap: 20px;
                 align-items: center;
                 font-size: 12px;
-                color: #6B7280;
+                color: rgb(var(--c-gray-500));
             }
 
             .badge {
@@ -448,7 +488,7 @@
                 text-transform: uppercase;
             }
 
-            .badge-medium { background-color: #FFFBEB; color: #D97706; border: 1px solid #FEF3C7; }
+            .badge-medium { background-color: rgb(var(--c-amber-50)); color: rgb(var(--c-amber-600)); border: 1px solid rgb(var(--c-amber-100)); }
 
             .content-score-item { display: flex; align-items: center; gap: 5px; }
 
@@ -472,16 +512,16 @@
             }
 
             .btn-solved {
-                background-color: #F0FDF4;
-                color: #16A34A;
+                background-color: rgb(var(--c-green-50));
+                color: rgb(var(--c-green-600));
                 padding: 10px 40px;
                 border-radius: 8px;
                 font-size: 13px;
                 font-weight: 600;
-                border: 1px solid #DCFCE7;
+                border: 1px solid rgb(var(--c-green-100));
             }
             
-            .star-icon { color: #F59E0B; margin-left: 5px; }
+            .star-icon { color: rgb(var(--c-amber-500)); margin-left: 5px; }
 
             /*
              * Phones / small tablets: the desktop shell is a horizontal flex with a
@@ -519,26 +559,129 @@
                     padding: 4px 6px;
                     padding-bottom: calc(4px + env(safe-area-inset-bottom));
                     box-shadow: 0 -1px 3px rgba(16, 24, 40, 0.08);
-                    overflow-x: auto;
                 }
 
                 .sidebar-logo { display: none; }
 
-                .sidebar-nav {
-                    flex-direction: row;
-                    gap: 2px;
-                    flex: 1;
-                    justify-content: space-around;
+                /* Flatten nav + footer so every tab shares the bar evenly. */
+                .sidebar-nav,
+                .sidebar-footer { display: contents; }
+
+                .nav-secondary { display: none !important; }
+                .nav-more { display: flex !important; }
+
+                .sidebar-item {
+                    width: auto;
+                    min-width: 52px;
+                    height: 50px;
+                    padding: 0 4px;
+                    flex-direction: column;
+                    gap: 4px;
+                    border-radius: 12px;
+                    text-decoration: none;
+                    -webkit-tap-highlight-color: transparent;
                 }
 
-                .sidebar-footer {
-                    flex-direction: row;
-                    margin-top: 0;
-                    padding-top: 0;
-                    gap: 2px;
+                .sidebar-item.active {
+                    background-color: transparent;
+                    color: rgb(var(--c-gray-900));
                 }
 
-                .sidebar-item { width: 40px; height: 40px; }
+                .sidebar-item.active svg {
+                    background-color: rgb(var(--c-gray-100));
+                    border-radius: 999px;
+                    padding: 3px 16px;
+                    width: 20px;
+                    height: 20px;
+                    box-sizing: content-box;
+                    margin: -3px 0;
+                }
+
+                .sidebar-item:hover:not(.active) { background-color: transparent; }
+
+                .sidebar-label {
+                    display: block !important;
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    line-height: 1;
+                    letter-spacing: 0.01em;
+                }
+
+                .notif-badge { top: 0 !important; right: calc(50% - 20px) !important; }
+
+                /* More sheet. */
+                .more-sheet-root {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 70;
+                    align-items: flex-end;
+                }
+                /* Shown only once Alpine is running and x-show has opened it. */
+                .more-sheet-root:not([x-cloak]):not([style*="display: none"]) { display: flex !important; }
+
+                .more-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+
+                .more-sheet {
+                    position: relative;
+                    width: 100%;
+                    max-height: 85svh;
+                    overflow-y: auto;
+                    background: rgb(var(--c-white));
+                    border-radius: 20px 20px 0 0;
+                    padding: 8px 12px calc(14px + env(safe-area-inset-bottom));
+                    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+                }
+                .more-sheet-enter { transition: transform 0.22s ease-out; }
+                .more-sheet-off { transform: translateY(100%); }
+                .more-sheet-on { transform: translateY(0); }
+
+                .more-handle { width: 36px; height: 4px; border-radius: 2px; background: rgb(var(--c-gray-300)); margin: 4px auto 10px; }
+
+                .more-link {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    width: 100%;
+                    padding: 13px 12px;
+                    border: none;
+                    border-radius: 12px;
+                    background: none;
+                    color: rgb(var(--c-gray-700));
+                    font: inherit;
+                    font-size: 15px;
+                    font-weight: 500;
+                    text-decoration: none;
+                    cursor: pointer;
+                    text-align: left;
+                }
+                .more-link svg { color: rgb(var(--c-gray-400)); flex-shrink: 0; }
+                .more-link.active { background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-900)); font-weight: 600; }
+                .more-link.active svg { color: rgb(var(--c-gray-900)); }
+                .more-signout, .more-signout svg { color: rgb(var(--c-red-600)); }
+
+                .more-divider { height: 1px; background: rgb(var(--c-gray-100)); margin: 8px 4px; }
+                .more-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(var(--c-gray-500)); padding: 6px 12px 8px; }
+
+                .more-theme { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px 6px; }
+                .more-theme button {
+                    padding: 10px 6px;
+                    border: 1px solid rgb(var(--c-gray-200));
+                    border-radius: 10px;
+                    background: transparent;
+                    color: rgb(var(--c-gray-700));
+                    font: inherit;
+                    font-size: 13px;
+                    font-weight: 600;
+                    cursor: pointer;
+                }
+                .more-theme button.selected { border-color: rgb(var(--c-gray-900)); background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-900)); }
+
+                .theme-menu {
+                    position: fixed;
+                    left: auto;
+                    right: 8px;
+                    bottom: calc(56px + env(safe-area-inset-bottom));
+                }
 
                 /* Two-pane inner layouts stack vertically. */
                 .panel-list,
@@ -624,13 +767,29 @@
                     flex: none !important;
                 }
 
-                /* Notifications popover: anchored to the bottom bar, it must not
-                   run off a narrow screen. */
+                /* Notifications: a full-screen page on phones instead of a popover. */
                 .notif-panel {
-                    left: 8px !important;
-                    right: 8px !important;
-                    bottom: 8px !important;
+                    inset: 0 !important;
                     width: auto !important;
+                    z-index: 80 !important;
+                }
+                .notif-card {
+                    height: 100svh;
+                    max-height: none !important;
+                    border: none !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                }
+                .notif-head {
+                    padding: calc(14px + env(safe-area-inset-top)) 12px 14px 18px !important;
+                }
+                .notif-head h3 { font-size: 18px !important; }
+                .notif-close { padding: 10px !important; margin: -6px 0; }
+                .notif-close svg { width: 22px; height: 22px; }
+                .notif-body {
+                    flex: 1;
+                    padding: 8px 8px calc(16px + env(safe-area-inset-bottom)) !important;
+                    overscroll-behavior: contain;
                 }
             }
 
@@ -648,7 +807,7 @@
                     display: block !important;
                     padding: 0 !important;
                     margin: 0 !important;
-                    background: #ffffff !important;
+                    background: rgb(var(--c-white)) !important;
                 }
 
                 /* Navigation chrome and editing controls have no place on paper. */
@@ -707,7 +866,7 @@
         <div class="sidebar">
             <a href="{{ route('home') }}" class="sidebar-logo" title="Classroom">
                 <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="32" height="32" rx="9" fill="#111827"/>
+                    <rect width="32" height="32" rx="9" style="fill: rgb(var(--s-gray-900));"/>
                     <path d="M16 8L8 14V24H12V18H20V24H24V14L16 8Z" fill="white"/>
                 </svg>
             </a>
@@ -717,47 +876,65 @@
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                     </svg>
+                    <span class="sidebar-label">Home</span>
                 </a>
 
                 <a href="{{ route('dashboard') }}" class="sidebar-item {{ request()->routeIs('dashboard') || request()->routeIs('course.*') || request()->routeIs('content.*') ? 'active' : '' }}" title="Course browser">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM14 17a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1v-2z" />
                     </svg>
+                    <span class="sidebar-label">Browse</span>
                 </a>
 
-                <a href="{{ route('courses.index') }}" class="sidebar-item {{ request()->routeIs('courses.*') ? 'active' : '' }}" title="Courses">
+                <a href="{{ route('courses.index') }}" class="sidebar-item {{ request()->routeIs('courses.*') ? 'active' : '' }} nav-secondary" title="Courses">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.232.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
+                    <span class="sidebar-label">Courses</span>
                 </a>
 
                 <a href="{{ route('classes.index') }}" class="sidebar-item {{ request()->routeIs('classes.*') ? 'active' : '' }}" title="Classes">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
+                    <span class="sidebar-label">Classes</span>
                 </a>
 
                 <a href="{{ route('sessions.index') }}" class="sidebar-item {{ request()->routeIs('sessions.*') ? 'active' : '' }}" title="Sessions">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
+                    <span class="sidebar-label">Sessions</span>
                 </a>
 
-                <a href="{{ route('files.index') }}" class="sidebar-item {{ request()->routeIs('files.*') ? 'active' : '' }}" title="Files">
+                <a href="{{ route('files.index') }}" class="sidebar-item {{ request()->routeIs('files.*') ? 'active' : '' }} nav-secondary" title="Files">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                     </svg>
+                    <span class="sidebar-label">Files</span>
                 </a>
 
             </div>
 
             <div class="sidebar-footer">
+                <div class="nav-secondary"><x-theme-picker /></div>
+
                 <livewire:notifications />
 
-                <button type="button" class="sidebar-item" title="Sign out" onclick="document.getElementById('logout-form').submit();">
+                <button type="button" class="sidebar-item nav-secondary" title="Sign out" onclick="document.getElementById('logout-form').submit();">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
                     </svg>
+                </button>
+
+                {{-- Phones only: opens the sheet with everything that doesn't fit in the bar. --}}
+                <button type="button" x-data @click="$dispatch('open-more-menu')"
+                        class="sidebar-item nav-more {{ request()->routeIs('courses.*') || request()->routeIs('files.*') ? 'active' : '' }}"
+                        title="More" aria-haspopup="dialog">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <span class="sidebar-label">More</span>
                 </button>
             </div>
 
@@ -766,6 +943,55 @@
             </form>
         </div>
 
+        {{-- Phone "More" sheet. Hidden entirely on desktop, where the rail shows everything. --}}
+        <div class="more-sheet-root" x-data="{
+                open: false,
+                pref: window.getThemePreference ? window.getThemePreference() : 'system',
+             }"
+             x-show="open" x-cloak
+             @open-more-menu.window="open = true"
+             @keydown.escape.window="open = false"
+             @theme-changed.window="pref = $event.detail">
+            <div class="more-backdrop" @click="open = false" x-show="open" x-transition.opacity></div>
+
+            <div class="more-sheet" role="dialog" aria-modal="true" aria-label="More"
+                 x-show="open"
+                 x-transition:enter="more-sheet-enter" x-transition:enter-start="more-sheet-off" x-transition:enter-end="more-sheet-on"
+                 x-transition:leave="more-sheet-enter" x-transition:leave-start="more-sheet-on" x-transition:leave-end="more-sheet-off">
+                <div class="more-handle"></div>
+
+                <a href="{{ route('courses.index') }}" class="more-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.232.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    Courses
+                </a>
+                <a href="{{ route('files.index') }}" class="more-link {{ request()->routeIs('files.*') ? 'active' : '' }}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                    </svg>
+                    Files
+                </a>
+
+                <div class="more-divider"></div>
+                <div class="more-section-title">Theme</div>
+                <div class="more-theme" role="radiogroup" aria-label="Theme">
+                    @foreach (['light' => 'Light', 'dark' => 'Dark', 'system' => 'System'] as $value => $label)
+                        <button type="button" role="radio" :class="pref === '{{ $value }}' ? 'selected' : ''"
+                                :aria-checked="pref === '{{ $value }}'"
+                                @click="window.setThemePreference('{{ $value }}')">{{ $label }}</button>
+                    @endforeach
+                </div>
+
+                <div class="more-divider"></div>
+                <button type="button" class="more-link more-signout" onclick="document.getElementById('logout-form').submit();">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
+                    </svg>
+                    Sign out
+                </button>
+            </div>
+        </div>
 
         <div class="main-layout">
             {{ $slot ?? '' }}

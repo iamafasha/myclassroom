@@ -531,35 +531,35 @@ new #[Layout('layouts.app')] class extends Component
             border-radius: 8px;
         }
 
-        .content-read .cs-block + .cs-block { margin-top: 30px; padding-top: 30px; border-top: 1px solid #E5E7EB; }
+        .content-read .cs-block + .cs-block { margin-top: 30px; padding-top: 30px; border-top: 1px solid rgb(var(--c-gray-200)); }
         /* The "+" inserter takes the place of the divider between blocks. */
         .content-read .cs-block:has(> .bi-between) + .cs-block { margin-top: 0; }
         .content-read .cs-block > .bi-between { margin: 18px 0 -12px; }
         .content-read .cs-block--dragging { opacity: .4; }
         .content-read .cs-drag-handle {
             width: 24px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
-            border: 0; border-radius: 6px; background: transparent; color: #9CA3AF; cursor: grab; padding: 0;
+            border: 0; border-radius: 6px; background: transparent; color: rgb(var(--c-gray-400)); cursor: grab; padding: 0;
         }
-        .content-read .cs-drag-handle:hover, .content-read .cs-drag-handle:focus-visible { background: #F3F4F6; color: #374151; }
+        .content-read .cs-drag-handle:hover, .content-read .cs-drag-handle:focus-visible { background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-700)); }
         .content-read .cs-drag-handle:active { cursor: grabbing; }
         .content-read .cs-editable { cursor: text; border-radius: 6px; margin: -6px; padding: 6px; transition: background .15s ease; }
-        .content-read .cs-editable:hover { background: #F9FAFB; box-shadow: inset 0 0 0 1px #E5E7EB; }
+        .content-read .cs-editable:hover { background: rgb(var(--c-gray-50)); box-shadow: inset 0 0 0 1px rgb(var(--c-gray-200)); }
         /* A class, not an inline style: x-show clears an inline display when it shows the row. */
         .content-read .cs-title-row { display: flex; align-items: flex-start; gap: 8px; }
         .content-read .cs-title-edit {
             margin-top: 6px; width: 30px; height: 30px; flex-shrink: 0; border-radius: 6px; border: 1px solid transparent;
-            background: transparent; color: #9CA3AF; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            background: transparent; color: rgb(var(--c-gray-400)); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
         }
-        .content-read .cs-title-edit:hover { border-color: #E5E7EB; background: #F9FAFB; color: #4F46E5; }
+        .content-read .cs-title-edit:hover { border-color: rgb(var(--c-gray-200)); background: rgb(var(--c-gray-50)); color: rgb(var(--c-indigo-600)); }
         .content-read .cs-details { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 4px; }
-        .content-read .cs-details-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; font-size: 12px; font-weight: 600; color: #374151; }
-        .content-read .cs-details-field em { font-style: normal; font-weight: 400; color: #6B7280; }
-        .content-read .cs-details-field input { font: inherit; font-size: 16px; font-weight: 500; padding: 8px 10px; border: 1px solid #D1D5DB; border-radius: 6px; outline: none; }
-        .content-read .cs-details-field input:focus { border-color: #6366F1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .15); }
+        .content-read .cs-details-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; font-size: 12px; font-weight: 600; color: rgb(var(--c-gray-700)); }
+        .content-read .cs-details-field em { font-style: normal; font-weight: 400; color: rgb(var(--c-gray-500)); }
+        .content-read .cs-details-field input { font: inherit; font-size: 16px; font-weight: 500; padding: 8px 10px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; outline: none; }
+        .content-read .cs-details-field input:focus { border-color: rgb(var(--c-indigo-500)); box-shadow: 0 0 0 3px rgba(99, 102, 241, .15); }
         .cs-undo {
             position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
             display: flex; align-items: center; gap: 14px;
-            background: #111827; color: #F9FAFB; padding: 10px 14px 10px 18px; border-radius: 10px;
+            background: rgb(var(--s-gray-900)); color: #F9FAFB; padding: 10px 14px 10px 18px; border-radius: 10px;
             box-shadow: 0 10px 25px -5px rgba(0,0,0,.3); font-size: 14px;
         }
         .cs-undo button { background: transparent; border: 0; color: #A5B4FC; font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; }
@@ -600,7 +600,7 @@ new #[Layout('layouts.app')] class extends Component
         }
         .content-read .cs-footer form button svg,
         .content-read .cs-footer > a svg { width: 16px; height: 16px; }
-        .content-read .cs-footer > a { background-color: #ffffff !important; }
+        .content-read .cs-footer > a { background-color: rgb(var(--c-white)) !important; }
         .content-read .cs-footer > span { display: none; }
         /* Keep the undo toast clear of the floating buttons. */
         .cs-undo { bottom: 80px; }
@@ -817,13 +817,13 @@ new #[Layout('layouts.app')] class extends Component
                 $course = $module ? $module->course : null;
                 $backUrl = ($course && $module) ? route('course.module.show', ['courseId' => $course->id, 'moduleId' => $module->id]) : route('home');
             @endphp
-            <a href="{{ $backUrl }}" wire:navigate style="color: #4F46E5; text-decoration: none; font-weight: 500; display: inline-block; margin-bottom: 15px;">&larr; Back to Dashboard</a>
+            <a href="{{ $backUrl }}" wire:navigate style="color: rgb(var(--c-indigo-600)); text-decoration: none; font-weight: 500; display: inline-block; margin-bottom: 15px;">&larr; Back to Dashboard</a>
             @if($module?->title)
-                <div class="content-module-title" style="font-size: 0.8125rem; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">{{ $module->title }}</div>
+                <div class="content-module-title" style="font-size: 0.8125rem; font-weight: 600; color: rgb(var(--c-gray-500)); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">{{ $module->title }}</div>
             @endif
             <div x-data="{ editingDetails: false }">
             <div x-show="!editingDetails" class="cs-title-row">
-                <h1 class="content-title" style="{{ $moduleContent->isCompletedFor(auth()->user()) ? 'text-decoration: line-through; color: #6B7280;' : '' }}">{{ $moduleContent->label ?? 'Content' }}</h1>
+                <h1 class="content-title" style="{{ $moduleContent->isCompletedFor(auth()->user()) ? 'text-decoration: line-through; color: rgb(var(--c-gray-500));' : '' }}">{{ $moduleContent->label ?? 'Content' }}</h1>
                 @if($this->canManage)
                     <button type="button" class="cs-title-edit" x-on:click="editingDetails = true" title="Edit title and start date" aria-label="Edit title and start date">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -834,7 +834,7 @@ new #[Layout('layouts.app')] class extends Component
             </div>
             @if($moduleContent->study_at)
                 <div x-show="!editingDetails">
-                <div style="margin-top: 8px; font-size: 0.8125rem; color: #4338CA; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 9999px; padding: 3px 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;"
+                <div style="margin-top: 8px; font-size: 0.8125rem; color: rgb(var(--c-indigo-700)); background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); border-radius: 9999px; padding: 3px 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;"
                      title="Planned start date">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -873,11 +873,11 @@ new #[Layout('layouts.app')] class extends Component
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <button type="button" x-on:click="done()" style="background: #4F46E5; color: #fff; border: 0; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">Done</button>
                         <span style="font-size: 12px;"
-                              :style="status === 'error' ? 'color: #B91C1C' : 'color: #047857'"
+                              :style="status === 'error' ? 'color: rgb(var(--c-red-700))' : 'color: rgb(var(--c-emerald-700))'"
                               x-text="{ saving: 'Saving…', saved: 'Saved', error: 'Not saved' }[status] || ''"></span>
                     </div>
-                    @error('label') <span style="color: #B91C1C; font-size: 12px; flex-basis: 100%;">{{ $message }}</span> @enderror
-                    @error('studyAt') <span style="color: #B91C1C; font-size: 12px; flex-basis: 100%;">{{ $message }}</span> @enderror
+                    @error('label') <span style="color: rgb(var(--c-red-700)); font-size: 12px; flex-basis: 100%;">{{ $message }}</span> @enderror
+                    @error('studyAt') <span style="color: rgb(var(--c-red-700)); font-size: 12px; flex-basis: 100%;">{{ $message }}</span> @enderror
                 </div>
             @endif
             </div>
@@ -887,7 +887,7 @@ new #[Layout('layouts.app')] class extends Component
         <div class="cs-header-actions" style="display: flex; align-items: center; gap: 0.5rem;">
         <button wire:click="deleteModuleContent"
                 wire:confirm="Delete &quot;{{ $moduleContent->label ?? 'this content' }}&quot; and everything inside it? This cannot be undone."
-                style="background-color: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;"
+                style="background-color: rgb(var(--c-red-100)); color: rgb(var(--c-red-700)); border: 1px solid rgb(var(--c-red-200)); padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;"
                 title="Delete this content">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -901,15 +901,15 @@ new #[Layout('layouts.app')] class extends Component
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </button>
-            <div x-show="open" @click.outside="open = false" x-transition style="display: none; position: absolute; right: 0; margin-top: 0.5rem; width: 12rem; background-color: white; border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); border: 1px solid #E5E7EB; z-index: 50;">
-                <button type="button" x-on:click="open = false" wire:click="startAdding('note')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Text Note</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('pdf')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">PDF Document</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('image')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Image Content</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('video')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Video Content</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('link')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">External Link</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('quiz')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Interactive Quiz</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('live')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Live Class</button>
-                <button type="button" x-on:click="open = false" wire:click="startAdding('session')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; text-decoration: none; width: 100%; text-align: left; background: white; border-left: 0; border-right: 0; border-top: 0; cursor: pointer; border-bottom: 0;">Mentor Session</button>
+            <div x-show="open" @click.outside="open = false" x-transition style="display: none; position: absolute; right: 0; margin-top: 0.5rem; width: 12rem; background-color: rgb(var(--c-white)); border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); border: 1px solid rgb(var(--c-gray-200)); z-index: 50;">
+                <button type="button" x-on:click="open = false" wire:click="startAdding('note')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Text Note</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('pdf')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">PDF Document</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('image')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Image Content</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('video')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Video Content</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('link')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">External Link</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('quiz')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Interactive Quiz</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('live')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100)); width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer;">Live Class</button>
+                <button type="button" x-on:click="open = false" wire:click="startAdding('session')" style="display: block; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); text-decoration: none; width: 100%; text-align: left; background: rgb(var(--c-white)); border-left: 0; border-right: 0; border-top: 0; cursor: pointer; border-bottom: 0;">Mentor Session</button>
             </div>
         </div>
         </div>
@@ -1018,14 +1018,14 @@ new #[Layout('layouts.app')] class extends Component
                             </svg>
                         </button>
                     @endif
-                    <span style="font-size: 0.75rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em;">{{ $contentTypeLabels[$type] ?? 'Content' }}</span>
+                    <span style="font-size: 0.75rem; font-weight: 700; color: rgb(var(--c-gray-500)); text-transform: uppercase; letter-spacing: 0.05em;">{{ $contentTypeLabels[$type] ?? 'Content' }}</span>
                 </span>
                 @if($this->canManage && ! $isEditingBlock)
                 <div style="display: flex; align-items: center; gap: 6px;">
-                    <button type="button" wire:click="editContentItem({{ $singleContent->id }})" style="padding: 6px 12px; background: white; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: #4F46E5; cursor: pointer;">Edit</button>
+                    <button type="button" wire:click="editContentItem({{ $singleContent->id }})" style="padding: 6px 12px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: rgb(var(--c-indigo-600)); cursor: pointer;">Edit</button>
                     <button type="button" wire:click="deleteContentItem({{ $singleContent->id }})"
                             title="Delete this block (you can undo)"
-                            style="padding: 6px 12px; background: #FEE2E2; border: 1px solid #FECACA; border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: #B91C1C; cursor: pointer;">Delete</button>
+                            style="padding: 6px 12px; background: rgb(var(--c-red-100)); border: 1px solid rgb(var(--c-red-200)); border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: rgb(var(--c-red-700)); cursor: pointer;">Delete</button>
                 </div>
                 @endif
             </div>
@@ -1034,7 +1034,7 @@ new #[Layout('layouts.app')] class extends Component
                 <livewire:create-content-form :moduleContentId="$moduleContent->id" :contentId="$singleContent->id" :inline="true" :key="'edit-block-' . $singleContent->id" />
             @else
             @if($type === 'NoteContent')
-                <div style="line-height: 1.6; color: #374151;"
+                <div style="line-height: 1.6; color: rgb(var(--c-gray-700));"
                      @if($this->canManage) class="cs-editable" wire:click="editContentItem({{ $singleContent->id }})" title="Click to edit" @endif>
                     {!! nl2br(e($contentable->content)) !!}
                 </div>
@@ -1056,32 +1056,32 @@ new #[Layout('layouts.app')] class extends Component
                         .pdfv-toolbar {
                             display: flex; justify-content: center; align-items: center; gap: 8px;
                             flex-wrap: wrap; margin-bottom: 12px; padding: 8px 10px;
-                            background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 8px;
+                            background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 8px;
                             position: sticky; top: 0; z-index: 5;
                         }
                         .pdfv-btn {
-                            padding: 6px 12px; background: white; border: 1px solid #D1D5DB;
-                            border-radius: 6px; cursor: pointer; font-weight: 500; color: #374151;
+                            padding: 6px 12px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300));
+                            border-radius: 6px; cursor: pointer; font-weight: 500; color: rgb(var(--c-gray-700));
                             font-size: 0.85rem; line-height: 1.2; min-width: 38px;
                             -webkit-tap-highlight-color: transparent;
                         }
-                        .pdfv-btn:hover { background: #F9FAFB; }
-                        .pdfv-btn:active { background: #F3F4F6; }
+                        .pdfv-btn:hover { background: rgb(var(--c-gray-50)); }
+                        .pdfv-btn:active { background: rgb(var(--c-gray-100)); }
                         .pdfv-level {
-                            font-weight: 700; color: #111827; min-width: 58px; text-align: center;
+                            font-weight: 700; color: rgb(var(--c-gray-900)); min-width: 58px; text-align: center;
                             font-size: 0.85rem; font-variant-numeric: tabular-nums;
                         }
                         .pdfv-pageno {
-                            font-size: 0.8rem; font-weight: 600; color: #111827; background: white;
-                            border: 1px solid #D1D5DB; border-radius: 999px; padding: 5px 12px;
+                            font-size: 0.8rem; font-weight: 600; color: rgb(var(--c-gray-900)); background: rgb(var(--c-white));
+                            border: 1px solid rgb(var(--c-gray-300)); border-radius: 999px; padding: 5px 12px;
                             font-variant-numeric: tabular-nums; white-space: nowrap;
                         }
-                        .pdfv-hint { font-size: 0.75rem; color: #6B7280; margin-left: 4px; }
+                        .pdfv-hint { font-size: 0.75rem; color: rgb(var(--c-gray-500)); margin-left: 4px; }
                         .pdfv-close {
                             display: none; margin-left: auto; width: 26px; height: 26px;
                             align-items: center; justify-content: center; padding: 0;
-                            background: white; border: 1px solid #D1D5DB; border-radius: 999px;
-                            cursor: pointer; color: #6B7280; font-size: 0.8rem; line-height: 1;
+                            background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 999px;
+                            cursor: pointer; color: rgb(var(--c-gray-500)); font-size: 0.8rem; line-height: 1;
                             -webkit-tap-highlight-color: transparent;
                         }
                         .pdfv-toggle {
@@ -1095,7 +1095,7 @@ new #[Layout('layouts.app')] class extends Component
                         .pdfv-resume {
                             position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 55;
                             display: flex; align-items: center; gap: 12px;
-                            background: #111827; color: #F9FAFB; padding: 8px 10px 8px 16px; border-radius: 999px;
+                            background: rgb(var(--s-gray-900)); color: #F9FAFB; padding: 8px 10px 8px 16px; border-radius: 999px;
                             box-shadow: 0 10px 25px -5px rgba(0,0,0,.3); font-size: 13.5px; white-space: nowrap;
                         }
                         .pdfv-resume[hidden] { display: none; }
@@ -1109,7 +1109,7 @@ new #[Layout('layouts.app')] class extends Component
                         }
                         .pdfv-wrapper {
                             width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
-                            background: #F3F4F6; border-radius: 8px; border: 1px solid #E5E7EB;
+                            background: rgb(var(--c-gray-100)); border-radius: 8px; border: 1px solid rgb(var(--c-gray-200));
                             touch-action: pan-x pan-y;
                         }
                         .pdfv-sizer { width: max-content; margin: 0 auto; }
@@ -1117,7 +1117,7 @@ new #[Layout('layouts.app')] class extends Component
                             display: flex; flex-direction: column; align-items: center;
                             gap: 16px; padding: 16px;
                         }
-                        .pdfv-status { color: #6B7280; font-weight: 500; padding: 24px 8px; }
+                        .pdfv-status { color: rgb(var(--c-gray-500)); font-weight: 500; padding: 24px 8px; }
                         /* Matches the reading view's mobile breakpoint, where .cs-bleed
                            takes the block edge-to-edge. The toolbar then stays out of the
                            way until it's asked for instead of permanently eating height. */
@@ -1202,7 +1202,7 @@ new #[Layout('layouts.app')] class extends Component
                 @once
                     <style>
 
-                        .video-player { position: relative; width: 100%; max-height: 70vh; margin: 0 auto; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #E5E7EB; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: center; outline: none; }
+                        .video-player { position: relative; width: 100%; max-height: 70vh; margin: 0 auto; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid rgb(var(--c-gray-200)); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: center; outline: none; }
                         .video-player video { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #000; }
 
                         /* YouTube: a 16:9 box kept inside the viewport, the iframe filling it under our controls. */
@@ -1237,13 +1237,13 @@ new #[Layout('layouts.app')] class extends Component
                         .video-player-row { display: flex; align-items: center; gap: 12px; }
                         .video-player-controls button { background: none; border: none; color: #ffffff; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
                         .video-player-controls button:hover { color: #C7D2FE; }
-                        .video-player-controls button:focus-visible { outline: 2px solid #C7D2FE; outline-offset: 2px; }
-                        .video-player-seek { width: 100%; cursor: pointer; accent-color: #4F46E5; height: 4px; }
+                        .video-player-controls button:focus-visible { outline: 2px solid rgb(var(--c-indigo-200)); outline-offset: 2px; }
+                        .video-player-seek { width: 100%; cursor: pointer; accent-color: rgb(var(--c-indigo-600)); height: 4px; }
                         .video-player-time { color: #ffffff; font-size: 13px; font-family: monospace; white-space: nowrap; }
                         .video-player-spacer { flex: 1; }
                         .video-player-speed { color: #ffffff; font-size: 13px; font-weight: 700; min-width: 34px; }
                         .video-player-volume-wrap { display: flex; align-items: center; gap: 6px; }
-                        .video-player-volume { width: 0; opacity: 0; height: 4px; accent-color: #4F46E5; cursor: pointer; transition: width 0.2s ease, opacity 0.2s ease; }
+                        .video-player-volume { width: 0; opacity: 0; height: 4px; accent-color: rgb(var(--c-indigo-600)); cursor: pointer; transition: width 0.2s ease, opacity 0.2s ease; }
                         .video-player-volume-wrap:hover .video-player-volume,
                         .video-player-volume-wrap:focus-within .video-player-volume { width: 70px; opacity: 1; }
                         @media (max-width: 640px) {
@@ -1732,14 +1732,14 @@ new #[Layout('layouts.app')] class extends Component
                         })();
                     </script>
             @elseif($type === 'LinkContent')
-                <div style="padding: 30px; background: #F9FAFB; border-radius: 8px; border: 1px solid #E5E7EB; text-align: center;">
+                <div style="padding: 30px; background: rgb(var(--c-gray-50)); border-radius: 8px; border: 1px solid rgb(var(--c-gray-200)); text-align: center;">
                     <div style="margin-bottom: 20px;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="#4F46E5" style="margin: 0 auto 12px; display: block;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" style="stroke: rgb(var(--c-indigo-600)); margin: 0 auto 12px; display: block;">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                         </svg>
-                        <h3 style="font-size: 1.25rem; font-weight: 600; color: #111827; margin-bottom: 8px;">External Resource Link</h3>
+                        <h3 style="font-size: 1.25rem; font-weight: 600; color: rgb(var(--c-gray-900)); margin-bottom: 8px;">External Resource Link</h3>
                         @if($contentable->description)
-                            <p style="color: #4B5563; font-size: 0.95rem; max-width: 600px; margin: 0 auto 20px; line-height: 1.5;">{{ $contentable->description }}</p>
+                            <p style="color: rgb(var(--c-gray-600)); font-size: 0.95rem; max-width: 600px; margin: 0 auto 20px; line-height: 1.5;">{{ $contentable->description }}</p>
                         @endif
                     </div>
 
@@ -1751,20 +1751,20 @@ new #[Layout('layouts.app')] class extends Component
                     </a>
                 </div>
             @elseif($type === 'QuizContent')
-                <div style="padding: 24px; background: #F9FAFB; border-radius: 12px; border: 1px solid #E5E7EB;">
+                <div style="padding: 24px; background: rgb(var(--c-gray-50)); border-radius: 12px; border: 1px solid rgb(var(--c-gray-200));">
                     @if($contentable->description)
-                        <div style="margin-bottom: 24px; color: #4B5563; font-size: 0.95rem; line-height: 1.5; background: #EEF2FF; border: 1px solid #C7D2FE; padding: 14px 18px; border-radius: 8px;">
+                        <div style="margin-bottom: 24px; color: rgb(var(--c-gray-600)); font-size: 0.95rem; line-height: 1.5; background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); padding: 14px 18px; border-radius: 8px;">
                             💡 {{ $contentable->description }}
                         </div>
                     @endif
 
                     @if($moduleContent->quizScoreFor(auth()->user()))
-                        <div style="margin-bottom: 24px; padding: 16px 20px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="margin-bottom: 24px; padding: 16px 20px; background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <h4 style="margin: 0; color: #065F46; font-size: 1rem; font-weight: 700;">Quiz Completed!</h4>
-                                <p style="margin: 4px 0 0 0; color: #047857; font-size: 0.875rem;">Your score has been calculated and saved.</p>
+                                <h4 style="margin: 0; color: rgb(var(--c-emerald-800)); font-size: 1rem; font-weight: 700;">Quiz Completed!</h4>
+                                <p style="margin: 4px 0 0 0; color: rgb(var(--c-emerald-700)); font-size: 0.875rem;">Your score has been calculated and saved.</p>
                             </div>
-                            <div style="font-size: 1.25rem; font-weight: 800; color: #059669; background: white; padding: 8px 18px; border-radius: 8px; border: 1px solid #A7F3D0;">
+                            <div style="font-size: 1.25rem; font-weight: 800; color: rgb(var(--c-emerald-600)); background: rgb(var(--c-white)); padding: 8px 18px; border-radius: 8px; border: 1px solid rgb(var(--c-emerald-200));">
                                 Score: {{ $moduleContent->quizScoreFor(auth()->user()) }}
                             </div>
                         </div>
@@ -1777,12 +1777,12 @@ new #[Layout('layouts.app')] class extends Component
                         @endphp
 
                         @foreach($questions as $qIndex => $q)
-                            <div style="margin-bottom: 24px; padding: 20px; background: white; border: 1px solid #E5E7EB; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                            <div style="margin-bottom: 24px; padding: 20px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                                 <div style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px;">
                                     <span style="background: #4F46E5; color: white; border-radius: 9999px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 2px;">
                                         {{ $qIndex + 1 }}
                                     </span>
-                                    <h4 style="margin: 0; font-size: 1rem; font-weight: 600; color: #111827; line-height: 1.4;">
+                                    <h4 style="margin: 0; font-size: 1rem; font-weight: 600; color: rgb(var(--c-gray-900)); line-height: 1.4;">
                                         {{ $q['question'] }}
                                     </h4>
                                 </div>
@@ -1791,7 +1791,7 @@ new #[Layout('layouts.app')] class extends Component
                                     $isMultipleChoice = count($q['correct_answers'] ?? []) > 1;
                                 @endphp
 
-                                <p style="margin: 0 0 12px 32px; font-size: 0.75rem; color: #6B7280; font-style: italic;">
+                                <p style="margin: 0 0 12px 32px; font-size: 0.75rem; color: rgb(var(--c-gray-500)); font-style: italic;">
                                     @if($isMultipleChoice)
                                         (Select all correct answers - multiple selection supported)
                                     @else
@@ -1801,10 +1801,10 @@ new #[Layout('layouts.app')] class extends Component
 
                                 <div style="margin-left: 32px; display: flex; flex-direction: column; gap: 10px;">
                                     @foreach($q['options'] as $oIndex => $option)
-                                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; cursor: pointer; transition: all 0.2s; user-select: none;">
-                                            <input type="checkbox" name="answers[{{ $qIndex }}][]" value="{{ $oIndex }}" style="width: 16px; height: 16px; accent-color: #4F46E5; cursor: pointer;">
-                                            <span style="font-size: 0.9rem; color: #374151; font-weight: 500;">
-                                                <strong style="color: #6B7280; margin-right: 4px;">{{ chr(65 + $oIndex) }}.</strong> {{ $option }}
+                                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgb(var(--c-gray-50)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 6px; cursor: pointer; transition: all 0.2s; user-select: none;">
+                                            <input type="checkbox" name="answers[{{ $qIndex }}][]" value="{{ $oIndex }}" style="width: 16px; height: 16px; accent-color: rgb(var(--c-indigo-600)); cursor: pointer;">
+                                            <span style="font-size: 0.9rem; color: rgb(var(--c-gray-700)); font-weight: 500;">
+                                                <strong style="color: rgb(var(--c-gray-500)); margin-right: 4px;">{{ chr(65 + $oIndex) }}.</strong> {{ $option }}
                                             </span>
                                         </label>
                                     @endforeach
@@ -1826,9 +1826,9 @@ new #[Layout('layouts.app')] class extends Component
                 @php
                     $status = $contentable->status();
                     $palette = match ($status) {
-                        'live' => ['bg' => '#FEF2F2', 'border' => '#FECACA', 'accent' => '#DC2626', 'label' => 'Live now'],
-                        'ended' => ['bg' => '#F9FAFB', 'border' => '#E5E7EB', 'accent' => '#6B7280', 'label' => 'Ended'],
-                        default => ['bg' => '#F5F3FF', 'border' => '#DDD6FE', 'accent' => '#6D28D9', 'label' => 'Upcoming'],
+                        'live' => ['bg' => 'rgb(var(--c-red-50))', 'border' => 'rgb(var(--c-red-200))', 'accent' => 'rgb(var(--c-red-600))', 'label' => 'Live now'],
+                        'ended' => ['bg' => 'rgb(var(--c-gray-50))', 'border' => 'rgb(var(--c-gray-200))', 'accent' => 'rgb(var(--c-gray-500))', 'label' => 'Ended'],
+                        default => ['bg' => 'rgb(var(--c-violet-50))', 'border' => 'rgb(var(--c-violet-200))', 'accent' => 'rgb(var(--c-violet-700))', 'label' => 'Upcoming'],
                     };
                 @endphp
 
@@ -1841,10 +1841,10 @@ new #[Layout('layouts.app')] class extends Component
                                 @endif
                                 {{ $palette['label'] }}
                             </span>
-                            <h3 style="margin: 8px 0 0; font-size: 1.25rem; font-weight: 700; color: #111827;">
+                            <h3 style="margin: 8px 0 0; font-size: 1.25rem; font-weight: 700; color: rgb(var(--c-gray-900));">
                                 {{ $contentable->title ?? 'Live Class' }}
                             </h3>
-                            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: #374151;">
+                            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: rgb(var(--c-gray-700));">
                                 <span style="display: flex; align-items: center; gap: 8px;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -1856,10 +1856,10 @@ new #[Layout('layouts.app')] class extends Component
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     {{ $contentable->starts_at->format('H:i') }} – {{ $contentable->endsAt()->format('H:i') }}
-                                    <span style="color: #6B7280;">({{ $contentable->duration_minutes ?: 60 }} min)</span>
+                                    <span style="color: rgb(var(--c-gray-500));">({{ $contentable->duration_minutes ?: 60 }} min)</span>
                                 </span>
                                 @if($status === 'upcoming')
-                                    <span style="color: #6B7280; font-size: 0.85rem;">Starts {{ $contentable->starts_at->diffForHumans() }}</span>
+                                    <span style="color: rgb(var(--c-gray-500)); font-size: 0.85rem;">Starts {{ $contentable->starts_at->diffForHumans() }}</span>
                                 @endif
                             </div>
                         </div>
@@ -1874,18 +1874,18 @@ new #[Layout('layouts.app')] class extends Component
                                     {{ $status === 'live' ? 'Join now' : 'Join class' }}
                                 </a>
                             @elseif($contentable->canJoin())
-                                <a href="{{ $contentable->join_link }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.85rem; color: #4F46E5; text-decoration: underline;">
+                                <a href="{{ $contentable->join_link }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.85rem; color: rgb(var(--c-indigo-600)); text-decoration: underline;">
                                     Open class link
                                 </a>
                             @elseif(!$contentable->is_join_enabled)
-                                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #6B7280; background: white; border: 1px solid #E5E7EB; padding: 8px 14px; border-radius: 8px;">
+                                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: rgb(var(--c-gray-500)); background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); padding: 8px 14px; border-radius: 8px;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                     </svg>
                                     Joining is closed
                                 </span>
                             @else
-                                <span style="font-size: 0.85rem; color: #6B7280; font-style: italic; max-width: 220px; text-align: right;">
+                                <span style="font-size: 0.85rem; color: rgb(var(--c-gray-500)); font-style: italic; max-width: 220px; text-align: right;">
                                     No link yet — your instructor will share it.
                                 </span>
                             @endif
@@ -1893,7 +1893,7 @@ new #[Layout('layouts.app')] class extends Component
                             @if($status !== 'ended')
                                 <div x-data="{ open: false }" @click.outside="open = false" style="position: relative;">
                                     <button type="button" @click="open = !open"
-                                            style="display: inline-flex; align-items: center; gap: 6px; background: white; color: #374151; border: 1px solid #D1D5DB; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                                            style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-white)); color: rgb(var(--c-gray-700)); border: 1px solid rgb(var(--c-gray-300)); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
@@ -1903,13 +1903,13 @@ new #[Layout('layouts.app')] class extends Component
                                         </svg>
                                     </button>
 
-                                    <div x-show="open" x-transition style="display: none; position: absolute; top: 100%; right: 0; margin-top: 6px; background: white; border: 1px solid #E5E7EB; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 210px; z-index: 40; overflow: hidden;">
+                                    <div x-show="open" x-transition style="display: none; position: absolute; top: 100%; right: 0; margin-top: 6px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 210px; z-index: 40; overflow: hidden;">
                                         <a href="{{ $contentable->googleCalendarUrl() }}" target="_blank" rel="noopener noreferrer" @click="open = false"
-                                           style="display: block; padding: 10px 14px; font-size: 0.85rem; color: #374151; text-decoration: none; border-bottom: 1px solid #F3F4F6;">
+                                           style="display: block; padding: 10px 14px; font-size: 0.85rem; color: rgb(var(--c-gray-700)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-100));">
                                             Google Calendar
                                         </a>
                                         <a href="{{ route('live-class.ics', $contentable->id) }}" @click="open = false"
-                                           style="display: block; padding: 10px 14px; font-size: 0.85rem; color: #374151; text-decoration: none;">
+                                           style="display: block; padding: 10px 14px; font-size: 0.85rem; color: rgb(var(--c-gray-700)); text-decoration: none;">
                                             Apple / Outlook (.ics)
                                         </a>
                                     </div>
@@ -1919,7 +1919,7 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
 
                     @if($contentable->description)
-                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid {{ $palette['border'] }}; color: #374151; font-size: 0.95rem; line-height: 1.6;">
+                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid {{ $palette['border'] }}; color: rgb(var(--c-gray-700)); font-size: 0.95rem; line-height: 1.6;">
                             {!! nl2br(e($contentable->description)) !!}
                         </div>
                     @endif
@@ -1932,7 +1932,7 @@ new #[Layout('layouts.app')] class extends Component
                     <img src="{{ $contentable->file_url }}" alt="{{ $contentable->name }}">
                 </div>
             @else
-                <div style="color: #6B7280; text-align: center; padding: 40px;">
+                <div style="color: rgb(var(--c-gray-500)); text-align: center; padding: 40px;">
                     Content not available.
                 </div>
             @endif
@@ -1941,11 +1941,11 @@ new #[Layout('layouts.app')] class extends Component
                 @php
                     $exerciseAnswer = $singleContent->pivot->exerciseAnswerFor(auth()->user());
                 @endphp
-                <div style="margin-top: 24px; padding: 24px; border: 1px solid #FCD34D; background: #FFFBEB; border-radius: 12px;">
+                <div style="margin-top: 24px; padding: 24px; border: 1px solid rgb(var(--c-amber-300)); background: rgb(var(--c-amber-50)); border-radius: 12px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span style="font-size: 1.25rem;">📝</span>
-                            <h3 style="font-size: 1.1rem; font-weight: 700; color: #92400E; margin: 0;">Exercise Submission Required</h3>
+                            <h3 style="font-size: 1.1rem; font-weight: 700; color: rgb(var(--c-amber-800)); margin: 0;">Exercise Submission Required</h3>
                         </div>
                         @php
                             $submissionCount = $singleContent->pivot->exerciseAnswers()
@@ -1954,12 +1954,12 @@ new #[Layout('layouts.app')] class extends Component
                                 })->count();
                         @endphp
                         @if($this->canManage)
-                        <button type="button" wire:click="openScoring({{ $singleContent->pivot->id }})" style="background: white; color: #92400E; border: 1px solid #F59E0B; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                        <button type="button" wire:click="openScoring({{ $singleContent->pivot->id }})" style="background: rgb(var(--c-white)); color: rgb(var(--c-amber-800)); border: 1px solid rgb(var(--c-amber-500)); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                             </svg>
                             Submissions &amp; Scoring
-                            <span style="background: #FEF3C7; border: 1px solid #FCD34D; border-radius: 9999px; padding: 0 7px; font-size: 0.75rem; font-weight: 700;">{{ $submissionCount }}</span>
+                            <span style="background: rgb(var(--c-amber-100)); border: 1px solid rgb(var(--c-amber-300)); border-radius: 9999px; padding: 0 7px; font-size: 0.75rem; font-weight: 700;">{{ $submissionCount }}</span>
                         </button>
                         @endif
                     </div>
@@ -1969,18 +1969,18 @@ new #[Layout('layouts.app')] class extends Component
                     @endphp
 
                     @error("submission.$pivotId")
-                        <div style="background-color: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.875rem;">
+                        <div style="background-color: rgb(var(--c-red-100)); color: rgb(var(--c-red-600)); border: 1px solid rgb(var(--c-red-300)); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.875rem;">
                             {{ $message }}
                         </div>
                     @enderror
 
                     @if($exerciseAnswer && ($exerciseAnswer->submission_link || $exerciseAnswer->submission_file_path || $exerciseAnswer->score))
-                        <div style="background: white; border: 1px solid #FDE68A; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
-                            <h4 style="font-size: 0.9rem; font-weight: 600; color: #78350F; margin-top: 0; margin-bottom: 8px;">Your Submitted Exercise Details:</h4>
+                        <div style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-amber-200)); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+                            <h4 style="font-size: 0.9rem; font-weight: 600; color: rgb(var(--c-amber-900)); margin-top: 0; margin-bottom: 8px;">Your Submitted Exercise Details:</h4>
                             @if($exerciseAnswer->submission_link)
                                 <div style="margin-bottom: 6px; font-size: 0.9rem;">
                                     <strong>Answer Link:</strong>
-                                    <a href="{{ $exerciseAnswer->submission_link }}" target="_blank" rel="noopener noreferrer" style="color: #2563EB; text-decoration: underline;">
+                                    <a href="{{ $exerciseAnswer->submission_link }}" target="_blank" rel="noopener noreferrer" style="color: rgb(var(--c-blue-600)); text-decoration: underline;">
                                         {{ $exerciseAnswer->submission_link }}
                                     </a>
                                 </div>
@@ -1988,7 +1988,7 @@ new #[Layout('layouts.app')] class extends Component
                             @if($exerciseAnswer->submission_file_path)
                                 <div style="margin-bottom: 6px; font-size: 0.9rem;">
                                     <strong>Submitted File:</strong>
-                                    <a href="{{ asset('storage/' . $exerciseAnswer->submission_file_path) }}" target="_blank" style="color: #2563EB; text-decoration: underline;">
+                                    <a href="{{ asset('storage/' . $exerciseAnswer->submission_file_path) }}" target="_blank" style="color: rgb(var(--c-blue-600)); text-decoration: underline;">
                                         Download File
                                     </a>
                                 </div>
@@ -1996,7 +1996,7 @@ new #[Layout('layouts.app')] class extends Component
                             @if($exerciseAnswer->score)
                                 <div style="font-size: 0.9rem;">
                                     <strong>Score:</strong>
-                                    <span style="font-weight: 700; color: #D97706; background: #FEF3C7; border: 1px solid #FCD34D; padding: 2px 10px; border-radius: 6px;">
+                                    <span style="font-weight: 700; color: rgb(var(--c-amber-600)); background: rgb(var(--c-amber-100)); border: 1px solid rgb(var(--c-amber-300)); padding: 2px 10px; border-radius: 6px;">
                                         {{ $exerciseAnswer->score }}
                                     </span>
                                 </div>
@@ -2013,16 +2013,16 @@ new #[Layout('layouts.app')] class extends Component
                           x-on:livewire-upload-progress="progress = $event.detail.progress">
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-bottom: 16px;">
                             <div>
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #78350F; margin-bottom: 6px;">Provide Answer Link</label>
-                                <input type="url" wire:model="submissionLinks.{{ $pivotId }}" style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.875rem; outline: none;" placeholder="https://github.com/... or Google Doc URL">
-                                @error("submissionLinks.$pivotId") <span style="color: #DC2626; font-size: 0.75rem; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-amber-900)); margin-bottom: 6px;">Provide Answer Link</label>
+                                <input type="url" wire:model="submissionLinks.{{ $pivotId }}" style="width: 100%; padding: 8px 12px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 0.875rem; outline: none;" placeholder="https://github.com/... or Google Doc URL">
+                                @error("submissionLinks.$pivotId") <span style="color: rgb(var(--c-red-600)); font-size: 0.75rem; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                             </div>
                             <div>
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #78350F; margin-bottom: 6px;">Or Upload Answer File</label>
-                                <input type="file" wire:model="submissionFiles.{{ $pivotId }}" style="width: 100%; padding: 6px 12px; background: white; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.875rem;">
-                                @error("submissionFiles.$pivotId") <span style="color: #DC2626; font-size: 0.75rem; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-amber-900)); margin-bottom: 6px;">Or Upload Answer File</label>
+                                <input type="file" wire:model="submissionFiles.{{ $pivotId }}" style="width: 100%; padding: 6px 12px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 0.875rem;">
+                                @error("submissionFiles.$pivotId") <span style="color: rgb(var(--c-red-600)); font-size: 0.75rem; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                                 @if(isset($submissionFiles[$pivotId]) && $submissionFiles[$pivotId])
-                                    <span style="font-size: 0.75rem; color: #065F46; display: block; margin-top: 4px;">
+                                    <span style="font-size: 0.75rem; color: rgb(var(--c-emerald-800)); display: block; margin-top: 4px;">
                                         Ready: {{ $submissionFiles[$pivotId]->getClientOriginalName() }}
                                     </span>
                                 @endif
@@ -2030,8 +2030,8 @@ new #[Layout('layouts.app')] class extends Component
                         </div>
 
                         <div x-show="uploading" style="display: none; margin-bottom: 16px;">
-                            <div style="font-size: 0.75rem; color: #78350F; margin-bottom: 4px;">Uploading… <span x-text="progress + '%'"></span></div>
-                            <div style="width: 100%; background: #FDE68A; border-radius: 4px;">
+                            <div style="font-size: 0.75rem; color: rgb(var(--c-amber-900)); margin-bottom: 4px;">Uploading… <span x-text="progress + '%'"></span></div>
+                            <div style="width: 100%; background: rgb(var(--c-amber-200)); border-radius: 4px;">
                                 <div :style="`width: ${progress}%`" style="height: 8px; background: #D97706; border-radius: 4px; transition: width 0.2s;"></div>
                             </div>
                         </div>
@@ -2060,7 +2060,7 @@ new #[Layout('layouts.app')] class extends Component
             @endif
             </div>
         @empty
-            <div style="color: #6B7280; text-align: center; padding: 40px 20px 24px;">
+            <div style="color: rgb(var(--c-gray-500)); text-align: center; padding: 40px 20px 24px;">
                 No content added yet.@if($this->canManage) Drop a file or paste a link below to get started.@endif
             </div>
         @endforelse
@@ -2086,7 +2086,7 @@ new #[Layout('layouts.app')] class extends Component
                  }">
                 <span>Block deleted.</span>
                 <button type="button" x-on:click="clearTimeout(timer); $wire.undoDeleteContentItem()">Undo</button>
-                <button type="button" x-on:click="clearTimeout(timer); $wire.purgeRemovedItems({{ $removedContentId }})" aria-label="Dismiss" style="color: #9CA3AF; font-weight: 400;">✕</button>
+                <button type="button" x-on:click="clearTimeout(timer); $wire.purgeRemovedItems({{ $removedContentId }})" aria-label="Dismiss" style="color: rgb(var(--c-gray-400)); font-weight: 400;">✕</button>
             </div>
         @endif
 
@@ -2116,11 +2116,11 @@ new #[Layout('layouts.app')] class extends Component
                 },
              }"
              :class="{ 'is-tucked': tucked }"
-             style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB; display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap;">
+             style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgb(var(--c-gray-200)); display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap;">
             <form action="{{ route('content.toggle-complete', $moduleContent->id) }}" method="POST">
                 @csrf
                 @if($moduleContent->isCompletedFor(auth()->user()))
-                    <button type="submit" style="background-color: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+                    <button type="submit" style="background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-600)); border: 1px solid rgb(var(--c-emerald-200)); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -2138,14 +2138,14 @@ new #[Layout('layouts.app')] class extends Component
 
             @if($this->nextModuleContent)
                 <a href="{{ route('content.show', $this->nextModuleContent->id) }}" wire:navigate
-                   style="background-color: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+                   style="background-color: rgb(var(--c-indigo-50)); color: rgb(var(--c-indigo-600)); border: 1px solid rgb(var(--c-indigo-200)); text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
                     <span class="cs-next-label">Next: {{ \Illuminate\Support\Str::limit($this->nextModuleContent->label ?? 'Content', 32) }}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
                 </a>
             @else
-                <span style="color: #6B7280; font-size: 14px; font-weight: 600; padding: 10px 4px;">
+                <span style="color: rgb(var(--c-gray-500)); font-size: 14px; font-weight: 600; padding: 10px 4px;">
                     You've reached the last content in this course.
                 </span>
             @endif
@@ -2159,12 +2159,12 @@ new #[Layout('layouts.app')] class extends Component
             $scoredCount = $scoringRows->filter(fn ($row) => $row['answer'] && $row['answer']->score)->count();
         @endphp
         <div style="position: fixed; inset: 0; background-color: rgba(17, 24, 39, 0.6); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px;">
-            <div style="background: white; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); width: 100%; max-width: 68rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;">
+            <div style="background: rgb(var(--c-white)); border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); width: 100%; max-width: 68rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;">
 
-                <div style="padding: 20px 24px; border-bottom: 1px solid #E5E7EB; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+                <div style="padding: 20px 24px; border-bottom: 1px solid rgb(var(--c-gray-200)); display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
                     <div>
-                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #111827;">Exercise Submissions &amp; Scoring</h2>
-                        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #6B7280;">
+                        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: rgb(var(--c-gray-900));">Exercise Submissions &amp; Scoring</h2>
+                        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: rgb(var(--c-gray-500));">
                             {{ $moduleContent->label ?? 'Content' }}
                             @if($scoringContent)
                                 &middot; {{ $contentTypeLabels[class_basename($scoringContent->contentable_type)] ?? 'Content' }}
@@ -2172,7 +2172,7 @@ new #[Layout('layouts.app')] class extends Component
                             &middot; {{ $scoredCount }}/{{ $scoringRows->count() }} scored
                         </p>
                     </div>
-                    <button type="button" wire:click="closeScoring" style="background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px; line-height: 0;" title="Close">
+                    <button type="button" wire:click="closeScoring" style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px; line-height: 0;" title="Close">
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -2182,11 +2182,11 @@ new #[Layout('layouts.app')] class extends Component
                 <div style="overflow: auto; flex: 1;">
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
                         <thead>
-                            <tr style="background: #F9FAFB; position: sticky; top: 0; z-index: 1;">
-                                <th style="text-align: left; padding: 10px 24px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;">Student</th>
-                                <th style="text-align: left; padding: 10px 16px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB;">Submission</th>
-                                <th style="text-align: left; padding: 10px 16px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB; white-space: nowrap;">Submitted</th>
-                                <th style="text-align: left; padding: 10px 24px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #6B7280; border-bottom: 1px solid #E5E7EB; width: 220px;">Score</th>
+                            <tr style="background: rgb(var(--c-gray-50)); position: sticky; top: 0; z-index: 1;">
+                                <th style="text-align: left; padding: 10px 24px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(var(--c-gray-500)); border-bottom: 1px solid rgb(var(--c-gray-200));">Student</th>
+                                <th style="text-align: left; padding: 10px 16px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(var(--c-gray-500)); border-bottom: 1px solid rgb(var(--c-gray-200));">Submission</th>
+                                <th style="text-align: left; padding: 10px 16px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(var(--c-gray-500)); border-bottom: 1px solid rgb(var(--c-gray-200)); white-space: nowrap;">Submitted</th>
+                                <th style="text-align: left; padding: 10px 24px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(var(--c-gray-500)); border-bottom: 1px solid rgb(var(--c-gray-200)); width: 220px;">Score</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -2196,27 +2196,27 @@ new #[Layout('layouts.app')] class extends Component
                                     $answer = $row['answer'];
                                     $hasSubmission = $answer && ($answer->submission_link || $answer->submission_file_path);
                                 @endphp
-                                <tr style="border-bottom: 1px solid #F3F4F6; {{ $rowUser->id === auth()->id() ? 'background: #FAFAFF;' : '' }}">
+                                <tr style="border-bottom: 1px solid rgb(var(--c-gray-100)); {{ $rowUser->id === auth()->id() ? 'background: rgb(var(--c-gray-50));' : '' }}">
                                     <td style="padding: 12px 24px; vertical-align: top;">
-                                        <div style="font-weight: 600; color: #111827;">
+                                        <div style="font-weight: 600; color: rgb(var(--c-gray-900));">
                                             {{ $rowUser->displayName() }}
                                             @if($rowUser->id === auth()->id())
-                                                <span style="font-size: 0.7rem; font-weight: 600; color: #4F46E5; background: #EEF2FF; border: 1px solid #C7D2FE; padding: 1px 6px; border-radius: 9999px; margin-left: 4px;">You</span>
+                                                <span style="font-size: 0.7rem; font-weight: 600; color: rgb(var(--c-indigo-600)); background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); padding: 1px 6px; border-radius: 9999px; margin-left: 4px;">You</span>
                                             @endif
                                         </div>
-                                        <div style="color: #6B7280; font-size: 0.8rem;">{{ $rowUser->email }}</div>
+                                        <div style="color: rgb(var(--c-gray-500)); font-size: 0.8rem;">{{ $rowUser->email }}</div>
                                     </td>
                                     <td style="padding: 12px 16px; vertical-align: top;">
                                         @if($hasSubmission)
                                             @if($answer->submission_link)
                                                 <div style="margin-bottom: 4px;">
-                                                    <a href="{{ $answer->submission_link }}" target="_blank" rel="noopener noreferrer" style="color: #2563EB; text-decoration: underline; word-break: break-all;">
+                                                    <a href="{{ $answer->submission_link }}" target="_blank" rel="noopener noreferrer" style="color: rgb(var(--c-blue-600)); text-decoration: underline; word-break: break-all;">
                                                         {{ \Illuminate\Support\Str::limit($answer->submission_link, 60) }}
                                                     </a>
                                                 </div>
                                             @endif
                                             @if($answer->submission_file_path)
-                                                <a href="{{ asset('storage/' . $answer->submission_file_path) }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; color: #2563EB; text-decoration: underline;">
+                                                <a href="{{ asset('storage/' . $answer->submission_file_path) }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; color: rgb(var(--c-blue-600)); text-decoration: underline;">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                                     </svg>
@@ -2224,23 +2224,23 @@ new #[Layout('layouts.app')] class extends Component
                                                 </a>
                                             @endif
                                         @else
-                                            <span style="color: #9CA3AF; font-style: italic;">No submission yet</span>
+                                            <span style="color: rgb(var(--c-gray-400)); font-style: italic;">No submission yet</span>
                                         @endif
                                     </td>
-                                    <td style="padding: 12px 16px; vertical-align: top; color: #6B7280; white-space: nowrap;">
+                                    <td style="padding: 12px 16px; vertical-align: top; color: rgb(var(--c-gray-500)); white-space: nowrap;">
                                         {{ $hasSubmission && $answer->updated_at ? $answer->updated_at->format('M j, Y H:i') : '—' }}
                                     </td>
                                     <td style="padding: 12px 24px; vertical-align: top;">
                                         <div style="display: flex; align-items: center; gap: 6px;">
-                                            <input type="number" step="any" wire:model="scoreInputs.{{ $rowUser->id }}.obtained" placeholder="9" style="width: 72px; padding: 6px 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.875rem; outline: none;">
-                                            <span style="font-weight: 700; color: #6B7280;">/</span>
-                                            <input type="number" step="any" wire:model="scoreInputs.{{ $rowUser->id }}.total" placeholder="10" style="width: 72px; padding: 6px 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.875rem; outline: none;">
+                                            <input type="number" step="any" wire:model="scoreInputs.{{ $rowUser->id }}.obtained" placeholder="9" style="width: 72px; padding: 6px 10px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 0.875rem; outline: none;">
+                                            <span style="font-weight: 700; color: rgb(var(--c-gray-500));">/</span>
+                                            <input type="number" step="any" wire:model="scoreInputs.{{ $rowUser->id }}.total" placeholder="10" style="width: 72px; padding: 6px 10px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 0.875rem; outline: none;">
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" style="padding: 40px; text-align: center; color: #6B7280;">
+                                    <td colspan="4" style="padding: 40px; text-align: center; color: rgb(var(--c-gray-500));">
                                         No students found for this course.
                                     </td>
                                 </tr>
@@ -2249,10 +2249,10 @@ new #[Layout('layouts.app')] class extends Component
                     </table>
                 </div>
 
-                <div style="padding: 16px 24px; border-top: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #F9FAFB;">
-                    <span style="font-size: 0.8rem; color: #6B7280;">Leave a score blank to clear it.</span>
+                <div style="padding: 16px 24px; border-top: 1px solid rgb(var(--c-gray-200)); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: rgb(var(--c-gray-50));">
+                    <span style="font-size: 0.8rem; color: rgb(var(--c-gray-500));">Leave a score blank to clear it.</span>
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" wire:click="closeScoring" style="padding: 9px 18px; border: 1px solid #D1D5DB; border-radius: 8px; background: white; font-size: 0.875rem; font-weight: 600; color: #374151; cursor: pointer;">Cancel</button>
+                        <button type="button" wire:click="closeScoring" style="padding: 9px 18px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; background: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-gray-700)); cursor: pointer;">Cancel</button>
                         <button type="button" wire:click="saveScores" style="padding: 9px 18px; border: none; border-radius: 8px; background: #4F46E5; color: white; font-size: 0.875rem; font-weight: 600; cursor: pointer;">Save Scores</button>
                     </div>
                 </div>

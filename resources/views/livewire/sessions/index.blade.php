@@ -399,7 +399,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div style="display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; background-color: #F9FAFB;">
+<div style="display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; background-color: rgb(var(--c-gray-50));">
     <style>
         .sessions-header { padding: 28px 40px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
         .sessions-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -420,16 +420,16 @@ new #[Layout('layouts.app')] class extends Component {
     </style>
 
     <!-- Header -->
-    <div class="sessions-header" style="background: white; border-bottom: 1px solid #E5E7EB;">
+    <div class="sessions-header" style="background: rgb(var(--c-white)); border-bottom: 1px solid rgb(var(--c-gray-200));">
         <div>
-            <h1 style="margin: 0 0 4px; font-size: 26px; font-weight: 800; color: #111827;">Sessions</h1>
-            <p style="margin: 0; font-size: 14px; color: #6B7280;">One-to-one time with the mentor who owns a course.</p>
+            <h1 style="margin: 0 0 4px; font-size: 26px; font-weight: 800; color: rgb(var(--c-gray-900));">Sessions</h1>
+            <p style="margin: 0; font-size: 14px; color: rgb(var(--c-gray-500));">One-to-one time with the mentor who owns a course.</p>
         </div>
         <div class="sessions-header-actions">
             @if($this->mentoredCourses->isNotEmpty())
                 <button wire:click="openInviteForm"
-                        style="background-color: white; color: #1D4ED8; border: 1px solid #BFDBFE; border-radius: 9px; padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: background-color 0.2s;"
-                        onmouseover="this.style.backgroundColor='#EFF6FF'" onmouseout="this.style.backgroundColor='white'">
+                        style="background-color: rgb(var(--c-white)); color: rgb(var(--c-blue-700)); border: 1px solid rgb(var(--c-blue-200)); border-radius: 9px; padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: background-color 0.2s;"
+                        onmouseover="this.style.backgroundColor='rgb(var(--c-blue-50))'" onmouseout="this.style.backgroundColor='rgb(var(--c-white))'">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
                     </svg>
@@ -450,10 +450,10 @@ new #[Layout('layouts.app')] class extends Component {
     <!-- Request form modal (student) -->
     @if($showRequestForm)
     <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;" wire:click.self="$set('showRequestForm', false)">
-        <div class="session-modal" style="background: white; border-radius: 16px; padding: 36px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);" wire:click.stop>
+        <div class="session-modal" style="background: rgb(var(--c-white)); border-radius: 16px; padding: 36px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);" wire:click.stop>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #111827;">Request a Session</h2>
-                <button wire:click="$set('showRequestForm', false)" style="background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px;">
+                <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: rgb(var(--c-gray-900));">Request a Session</h2>
+                <button wire:click="$set('showRequestForm', false)" style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px;">
                     <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -461,7 +461,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             @if($this->requestableCourses->isEmpty())
-                <p style="margin: 0 0 22px; font-size: 14px; color: #6B7280; line-height: 1.6;">
+                <p style="margin: 0 0 22px; font-size: 14px; color: rgb(var(--c-gray-500)); line-height: 1.6;">
                     You are not enrolled in any course taught by someone else yet. Join a class first, then come back to book time with its mentor.
                 </p>
                 <a href="{{ route('classes.index') }}" wire:navigate
@@ -471,59 +471,59 @@ new #[Layout('layouts.app')] class extends Component {
             @else
                 <form wire:submit="requestSession" style="display: flex; flex-direction: column; gap: 18px;">
                     <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Course</label>
-                        <select wire:model="courseId" class="select-styled" style="background: white;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Course</label>
+                        <select wire:model="courseId" class="select-styled" style="background: rgb(var(--c-white));">
                             <option value="">Select a course...</option>
                             @foreach($this->requestableCourses as $course)
                                 <option value="{{ $course->id }}">{{ $course->title }} — {{ $course->creator?->name }}</option>
                             @endforeach
                         </select>
-                        @error('courseId') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                        @error('courseId') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">What do you want to cover?</label>
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">What do you want to cover?</label>
                         <input wire:model="topic" type="text" placeholder="e.g. Review my quiz answers on loops"
-                               style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
-                               onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'">
-                        @error('topic') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                               style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
+                               onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'">
+                        @error('topic') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Details <span style="font-weight: 400; color: #9CA3AF;">(optional)</span></label>
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Details <span style="font-weight: 400; color: rgb(var(--c-gray-400));">(optional)</span></label>
                         <textarea wire:model="message" rows="3" placeholder="Anything the mentor should prepare or look at beforehand."
-                                  style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; font-family: inherit; resize: vertical;"
-                                  onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'"></textarea>
-                        @error('message') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                                  style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; font-family: inherit; resize: vertical;"
+                                  onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'"></textarea>
+                        @error('message') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                     </div>
 
                     <div style="display: flex; gap: 14px; flex-wrap: wrap;">
                         <div style="flex: 2; min-width: 180px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Preferred time <span style="font-weight: 400; color: #9CA3AF;">(optional)</span></label>
+                            <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Preferred time <span style="font-weight: 400; color: rgb(var(--c-gray-400));">(optional)</span></label>
                             <input wire:model="preferredAt" type="datetime-local"
-                                   style="width: 100%; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
-                            @error('preferredAt') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                                   style="width: 100%; padding: 10px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
+                            @error('preferredAt') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                         </div>
                         <div style="flex: 1; min-width: 120px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Length</label>
-                            <select wire:model="durationMinutes" class="select-styled" style="background: white;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Length</label>
+                            <select wire:model="durationMinutes" class="select-styled" style="background: rgb(var(--c-white));">
                                 <option value="15">15 min</option>
                                 <option value="30">30 min</option>
                                 <option value="45">45 min</option>
                                 <option value="60">1 hour</option>
                                 <option value="90">1.5 hours</option>
                             </select>
-                            @error('durationMinutes') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                            @error('durationMinutes') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
-                    <p style="margin: 0; font-size: 12px; color: #9CA3AF; line-height: 1.5;">
+                    <p style="margin: 0; font-size: 12px; color: rgb(var(--c-gray-400)); line-height: 1.5;">
                         The mentor will reply with a few times to choose from. You pick the one that suits you.
                     </p>
 
                     <div style="display: flex; gap: 12px;">
                         <button type="button" wire:click="$set('showRequestForm', false)"
-                                style="flex: 1; padding: 11px; border: 1px solid #D1D5DB; border-radius: 8px; background: white; font-size: 14px; font-weight: 600; color: #374151; cursor: pointer;">
+                                style="flex: 1; padding: 11px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; background: rgb(var(--c-white)); font-size: 14px; font-weight: 600; color: rgb(var(--c-gray-700)); cursor: pointer;">
                             Cancel
                         </button>
                         <button type="submit"
@@ -540,32 +540,32 @@ new #[Layout('layouts.app')] class extends Component {
     <!-- Start-a-session modal (mentor) -->
     @if($showInviteForm)
     <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;" wire:click.self="$set('showInviteForm', false)">
-        <div class="session-modal" style="background: white; border-radius: 16px; padding: 36px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);" wire:click.stop>
+        <div class="session-modal" style="background: rgb(var(--c-white)); border-radius: 16px; padding: 36px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);" wire:click.stop>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #111827;">Start a Session</h2>
-                <button wire:click="$set('showInviteForm', false)" style="background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px;">
+                <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: rgb(var(--c-gray-900));">Start a Session</h2>
+                <button wire:click="$set('showInviteForm', false)" style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px;">
                     <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
-            <p style="margin: 0 0 24px; font-size: 12px; color: #9CA3AF;">Invite a student on one of your courses. They pick one of your times and that books the session.</p>
+            <p style="margin: 0 0 24px; font-size: 12px; color: rgb(var(--c-gray-400));">Invite a student on one of your courses. They pick one of your times and that books the session.</p>
 
             <form wire:submit="inviteToSession" style="display: flex; flex-direction: column; gap: 18px;">
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Course</label>
-                    <select wire:model.live="inviteCourseId" class="select-styled" style="background: white;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Course</label>
+                    <select wire:model.live="inviteCourseId" class="select-styled" style="background: rgb(var(--c-white));">
                         <option value="">Select a course...</option>
                         @foreach($this->mentoredCourses as $course)
                             <option value="{{ $course->id }}">{{ $course->title }}</option>
                         @endforeach
                     </select>
-                    @error('inviteCourseId') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                    @error('inviteCourseId') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Student</label>
-                    <select wire:model="inviteStudentId" class="select-styled" style="background: white;" @disabled(! $inviteCourseId || $this->invitableStudents->isEmpty())>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Student</label>
+                    <select wire:model="inviteStudentId" class="select-styled" style="background: rgb(var(--c-white));" @disabled(! $inviteCourseId || $this->invitableStudents->isEmpty())>
                         <option value="">
                             @if(! $inviteCourseId)
                                 Pick a course first...
@@ -579,79 +579,79 @@ new #[Layout('layouts.app')] class extends Component {
                             <option value="{{ $student->id }}">{{ $student->displayName() }} — {{ $student->email }}</option>
                         @endforeach
                     </select>
-                    @error('inviteStudentId') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                    @error('inviteStudentId') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Topic</label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Topic</label>
                     <input wire:model="inviteTopic" type="text" placeholder="e.g. Go over your project plan"
-                           style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
-                           onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'">
-                    @error('inviteTopic') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                           style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
+                           onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'">
+                    @error('inviteTopic') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Available times</label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Available times</label>
                     <div style="display: flex; flex-direction: column; gap: 10px;">
                         @foreach($inviteSlotInputs as $index => $slot)
                             <div wire:key="invite-slot-{{ $index }}">
                                 <div style="display: flex; gap: 8px; align-items: center;">
                                     <input wire:model="inviteSlotInputs.{{ $index }}" type="datetime-local"
-                                           style="flex: 1; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
+                                           style="flex: 1; padding: 10px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                                     @if(count($inviteSlotInputs) > 1)
                                         <button type="button" wire:click="removeInviteSlot({{ $index }})" title="Remove this time"
-                                                style="background: none; border: none; cursor: pointer; color: #9CA3AF; padding: 6px; display: flex;">
+                                                style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-400)); padding: 6px; display: flex;">
                                             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                                             </svg>
                                         </button>
                                     @endif
                                 </div>
-                                @error('inviteSlotInputs.' . $index) <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                                @error('inviteSlotInputs.' . $index) <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                             </div>
                         @endforeach
                     </div>
-                    @error('inviteSlotInputs') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 6px;">{{ $message }}</span> @enderror
+                    @error('inviteSlotInputs') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 6px;">{{ $message }}</span> @enderror
 
                     @if(count($inviteSlotInputs) < 5)
                         <button type="button" wire:click="addInviteSlot"
-                                style="margin-top: 10px; background: none; border: 1px dashed #93C5FD; color: #2563EB; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                style="margin-top: 10px; background: none; border: 1px dashed rgb(var(--c-blue-300)); color: rgb(var(--c-blue-600)); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;">
                             + Add another time
                         </button>
                     @endif
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Length</label>
-                    <select wire:model="inviteDurationMinutes" class="select-styled" style="background: white;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Length</label>
+                    <select wire:model="inviteDurationMinutes" class="select-styled" style="background: rgb(var(--c-white));">
                         <option value="15">15 min</option>
                         <option value="30">30 min</option>
                         <option value="45">45 min</option>
                         <option value="60">1 hour</option>
                         <option value="90">1.5 hours</option>
                     </select>
-                    @error('inviteDurationMinutes') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                    @error('inviteDurationMinutes') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Meeting link <span style="font-weight: 400; color: #9CA3AF;">(optional)</span></label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Meeting link <span style="font-weight: 400; color: rgb(var(--c-gray-400));">(optional)</span></label>
                     <input wire:model="inviteMeetingLink" type="url" placeholder="https://meet.google.com/..."
-                           style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
-                           onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'">
-                    @error('inviteMeetingLink') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                           style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
+                           onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'">
+                    @error('inviteMeetingLink') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Note to student <span style="font-weight: 400; color: #9CA3AF;">(optional)</span></label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Note to student <span style="font-weight: 400; color: rgb(var(--c-gray-400));">(optional)</span></label>
                     <textarea wire:model="inviteNote" rows="3" placeholder="Anything they should prepare or bring."
-                              style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; font-family: inherit; resize: vertical;"
-                              onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'"></textarea>
-                    @error('inviteNote') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                              style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; font-family: inherit; resize: vertical;"
+                              onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'"></textarea>
+                    @error('inviteNote') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div style="display: flex; gap: 12px;">
                     <button type="button" wire:click="$set('showInviteForm', false)"
-                            style="flex: 1; padding: 11px; border: 1px solid #D1D5DB; border-radius: 8px; background: white; font-size: 14px; font-weight: 600; color: #374151; cursor: pointer;">
+                            style="flex: 1; padding: 11px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; background: rgb(var(--c-white)); font-size: 14px; font-weight: 600; color: rgb(var(--c-gray-700)); cursor: pointer;">
                         Cancel
                     </button>
                     <button type="submit"
@@ -668,10 +668,10 @@ new #[Layout('layouts.app')] class extends Component {
     @if($respondingId)
     @php($responding = $this->incoming->firstWhere('id', $respondingId))
     <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;" wire:click.self="$set('respondingId', null)">
-        <div class="session-modal" style="background: white; border-radius: 16px; padding: 36px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);" wire:click.stop>
+        <div class="session-modal" style="background: rgb(var(--c-white)); border-radius: 16px; padding: 36px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);" wire:click.stop>
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #111827;">Offer Times</h2>
-                <button wire:click="$set('respondingId', null)" style="background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px;">
+                <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: rgb(var(--c-gray-900));">Offer Times</h2>
+                <button wire:click="$set('respondingId', null)" style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px;">
                     <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -679,64 +679,64 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             @if($responding)
-                <p style="margin: 0 0 6px; font-size: 13px; color: #6B7280;">
+                <p style="margin: 0 0 6px; font-size: 13px; color: rgb(var(--c-gray-500));">
                     {{ $responding->student?->name }} · {{ $responding->course?->title }} · {{ $responding->duration_minutes }} min
                     @if($responding->preferred_at) · asked for {{ $responding->preferred_at->format('D j M, H:i') }} @endif
                 </p>
             @endif
-            <p style="margin: 0 0 24px; font-size: 12px; color: #9CA3AF;">Give up to five slots. The student picks one and that books the session.</p>
+            <p style="margin: 0 0 24px; font-size: 12px; color: rgb(var(--c-gray-400));">Give up to five slots. The student picks one and that books the session.</p>
 
             <form wire:submit="proposeSlots" style="display: flex; flex-direction: column; gap: 18px;">
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Available times</label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Available times</label>
                     <div style="display: flex; flex-direction: column; gap: 10px;">
                         @foreach($slotInputs as $index => $slot)
                             <div wire:key="slot-{{ $index }}">
                                 <div style="display: flex; gap: 8px; align-items: center;">
                                     <input wire:model="slotInputs.{{ $index }}" type="datetime-local"
-                                           style="flex: 1; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
+                                           style="flex: 1; padding: 10px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                                     @if(count($slotInputs) > 1)
                                         <button type="button" wire:click="removeSlot({{ $index }})" title="Remove this time"
-                                                style="background: none; border: none; cursor: pointer; color: #9CA3AF; padding: 6px; display: flex;">
+                                                style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-400)); padding: 6px; display: flex;">
                                             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                                             </svg>
                                         </button>
                                     @endif
                                 </div>
-                                @error('slotInputs.' . $index) <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                                @error('slotInputs.' . $index) <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                             </div>
                         @endforeach
                     </div>
-                    @error('slotInputs') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 6px;">{{ $message }}</span> @enderror
+                    @error('slotInputs') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 6px;">{{ $message }}</span> @enderror
 
                     @if(count($slotInputs) < 5)
                         <button type="button" wire:click="addSlot"
-                                style="margin-top: 10px; background: none; border: 1px dashed #93C5FD; color: #2563EB; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                style="margin-top: 10px; background: none; border: 1px dashed rgb(var(--c-blue-300)); color: rgb(var(--c-blue-600)); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;">
                             + Add another time
                         </button>
                     @endif
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Meeting link <span style="font-weight: 400; color: #9CA3AF;">(optional)</span></label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Meeting link <span style="font-weight: 400; color: rgb(var(--c-gray-400));">(optional)</span></label>
                     <input wire:model="meetingLink" type="url" placeholder="https://meet.google.com/..."
-                           style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
-                           onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'">
-                    @error('meetingLink') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                           style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;"
+                           onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'">
+                    @error('meetingLink') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Note to student <span style="font-weight: 400; color: #9CA3AF;">(optional)</span></label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Note to student <span style="font-weight: 400; color: rgb(var(--c-gray-400));">(optional)</span></label>
                     <textarea wire:model="mentorNote" rows="3" placeholder="Bring your latest exercise, or tell them what to prepare."
-                              style="width: 100%; padding: 11px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; font-family: inherit; resize: vertical;"
-                              onfocus="this.style.borderColor='#2563EB'" onblur="this.style.borderColor='#D1D5DB'"></textarea>
-                    @error('mentorNote') <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                              style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; font-family: inherit; resize: vertical;"
+                              onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'"></textarea>
+                    @error('mentorNote') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div style="display: flex; gap: 12px; margin-top: 6px;">
                     <button type="button" wire:click="declineSession" wire:confirm="Decline this session request?"
-                            style="flex: 1; padding: 11px; border: 1px solid #FECACA; border-radius: 8px; background: white; font-size: 14px; font-weight: 600; color: #B91C1C; cursor: pointer;">
+                            style="flex: 1; padding: 11px; border: 1px solid rgb(var(--c-red-200)); border-radius: 8px; background: rgb(var(--c-white)); font-size: 14px; font-weight: 600; color: rgb(var(--c-red-700)); cursor: pointer;">
                         Decline
                     </button>
                     <button type="submit"
@@ -752,7 +752,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="sessions-body">
 
         @if (session('success'))
-            <div style="background-color: #ECFDF5; color: #065F46; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 20px; border: 1px solid #A7F3D0;">
+            <div style="background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-800)); padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 20px; border: 1px solid rgb(var(--c-emerald-200));">
                 {{ session('success') }}
             </div>
         @endif
@@ -770,7 +770,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div wire:click="$set('tab', 'incoming')" class="tab-item {{ $tab === 'incoming' ? 'active' : '' }}" style="display: flex; align-items: center; gap: 7px;">
                 Requests To Me ({{ $this->incoming->count() }})
                 @if($this->pendingIncomingCount > 0)
-                    <span style="min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: #EF4444; color: white; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">
+                    <span style="min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: rgb(var(--c-red-500)); color: white; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">
                         {{ $this->pendingIncomingCount }}
                     </span>
                 @endif
@@ -783,12 +783,12 @@ new #[Layout('layouts.app')] class extends Component {
             <div style="display: flex; flex-direction: column; gap: 14px;">
                 @foreach($sessions as $session)
                     @php([$pillBg, $pillText] = $session->statusColors())
-                    <div wire:key="session-{{ $session->id }}" style="background: white; border: 1px solid {{ $tab === 'mine' && $session->isProposed() ? '#DDD6FE' : '#E5E7EB' }}; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+                    <div wire:key="session-{{ $session->id }}" style="background: rgb(var(--c-white)); border: 1px solid {{ $tab === 'mine' && $session->isProposed() ? 'rgb(var(--c-violet-200))' : 'rgb(var(--c-gray-200))' }}; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
 
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
                             <div>
-                                <h3 style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #111827;">{{ $session->topic }}</h3>
-                                <p style="margin: 0; font-size: 12px; color: #6B7280;">
+                                <h3 style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: rgb(var(--c-gray-900));">{{ $session->topic }}</h3>
+                                <p style="margin: 0; font-size: 12px; color: rgb(var(--c-gray-500));">
                                     {{ $session->course?->title ?? 'Course removed' }}
                                     ·
                                     @if($tab === 'mine')
@@ -800,7 +800,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @php($originContent = $session->sessionContent?->moduleContent())
                                 @if($originContent)
                                     <a href="{{ route('content.show', $originContent->id) }}" wire:navigate
-                                       style="display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 9px; border-radius: 9999px; background: #F5F3FF; border: 1px solid #EDE9FE; font-size: 11px; font-weight: 600; color: #6D28D9; text-decoration: none;">
+                                       style="display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 9px; border-radius: 9999px; background: rgb(var(--c-violet-50)); border: 1px solid rgb(var(--c-violet-100)); font-size: 11px; font-weight: 600; color: rgb(var(--c-violet-700)); text-decoration: none;">
                                         <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                         </svg>
@@ -814,36 +814,36 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
 
                         @if($session->message)
-                            <p style="margin: 0; font-size: 13px; color: #4B5563; line-height: 1.6; white-space: pre-line;">{{ $session->message }}</p>
+                            <p style="margin: 0; font-size: 13px; color: rgb(var(--c-gray-600)); line-height: 1.6; white-space: pre-line;">{{ $session->message }}</p>
                         @endif
 
                         @if($session->mentor_note)
-                            <div style="background: #F9FAFB; border-left: 3px solid #D1D5DB; padding: 10px 14px; border-radius: 0 8px 8px 0;">
-                                <div style="font-size: 11px; font-weight: 700; color: #6B7280; text-transform: uppercase; margin-bottom: 4px;">Mentor note</div>
-                                <p style="margin: 0; font-size: 13px; color: #374151; line-height: 1.6; white-space: pre-line;">{{ $session->mentor_note }}</p>
+                            <div style="background: rgb(var(--c-gray-50)); border-left: 3px solid rgb(var(--c-gray-300)); padding: 10px 14px; border-radius: 0 8px 8px 0;">
+                                <div style="font-size: 11px; font-weight: 700; color: rgb(var(--c-gray-500)); text-transform: uppercase; margin-bottom: 4px;">Mentor note</div>
+                                <p style="margin: 0; font-size: 13px; color: rgb(var(--c-gray-700)); line-height: 1.6; white-space: pre-line;">{{ $session->mentor_note }}</p>
                             </div>
                         @endif
 
                         <!-- Student picks one of the offered times. -->
                         @if($tab === 'mine' && $session->isProposed())
                             @if($session->slots()->isEmpty())
-                                <div style="background: #FFFBEB; border: 1px solid #FEF3C7; border-radius: 10px; padding: 14px; font-size: 13px; color: #92400E;">
+                                <div style="background: rgb(var(--c-amber-50)); border: 1px solid rgb(var(--c-amber-100)); border-radius: 10px; padding: 14px; font-size: 13px; color: rgb(var(--c-amber-800));">
                                     Every time {{ $session->mentor?->name ?? 'the mentor' }} offered has now passed. Cancel and request again, or wait for new times.
                                 </div>
                             @else
-                                <div style="background: #FAF5FF; border: 1px solid #EDE9FE; border-radius: 10px; padding: 16px;">
-                                    <div style="font-size: 12px; font-weight: 700; color: #5B21B6; text-transform: uppercase; margin-bottom: 12px;">Pick a time that works for you</div>
+                                <div style="background: rgb(var(--c-purple-50)); border: 1px solid rgb(var(--c-violet-100)); border-radius: 10px; padding: 16px;">
+                                    <div style="font-size: 12px; font-weight: 700; color: rgb(var(--c-violet-800)); text-transform: uppercase; margin-bottom: 12px;">Pick a time that works for you</div>
                                     <div style="display: flex; flex-direction: column; gap: 8px;">
                                         @foreach($session->slots() as $slot)
                                             @php($value = $slot->format('Y-m-d H:i:00'))
-                                            <label style="display: flex; align-items: center; gap: 10px; background: white; border: 1px solid {{ ($selectedSlots[$session->id] ?? null) === $value ? '#7C3AED' : '#E5E7EB' }}; border-radius: 8px; padding: 11px 14px; cursor: pointer;">
-                                                <input type="radio" wire:model.live="selectedSlots.{{ $session->id }}" value="{{ $value }}" style="accent-color: #7C3AED; cursor: pointer;">
-                                                <span style="font-size: 13px; font-weight: 600; color: #111827;">{{ $slot->format('D j M Y, H:i') }}</span>
-                                                <span style="font-size: 12px; color: #9CA3AF;">· {{ $slot->diffForHumans() }}</span>
+                                            <label style="display: flex; align-items: center; gap: 10px; background: rgb(var(--c-white)); border: 1px solid {{ ($selectedSlots[$session->id] ?? null) === $value ? 'rgb(var(--c-violet-600))' : 'rgb(var(--c-gray-200))' }}; border-radius: 8px; padding: 11px 14px; cursor: pointer;">
+                                                <input type="radio" wire:model.live="selectedSlots.{{ $session->id }}" value="{{ $value }}" style="accent-color: rgb(var(--c-violet-600)); cursor: pointer;">
+                                                <span style="font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-900));">{{ $slot->format('D j M Y, H:i') }}</span>
+                                                <span style="font-size: 12px; color: rgb(var(--c-gray-400));">· {{ $slot->diffForHumans() }}</span>
                                             </label>
                                         @endforeach
                                     </div>
-                                    @error('selectedSlots.' . $session->id) <span style="color: #EF4444; font-size: 12px; display: block; margin-top: 8px;">{{ $message }}</span> @enderror
+                                    @error('selectedSlots.' . $session->id) <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 8px;">{{ $message }}</span> @enderror
                                     <button wire:click="confirmSlot({{ $session->id }})"
                                             style="margin-top: 14px; padding: 9px 18px; border: none; border-radius: 8px; background: #7C3AED; color: white; font-size: 13px; font-weight: 600; cursor: pointer;">
                                         Book this time
@@ -854,20 +854,20 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <!-- Mentor sees the times still on the table. -->
                         @if($tab === 'incoming' && $session->isProposed())
-                            <div style="font-size: 12px; color: #6B7280;">
-                                <span style="font-weight: 700; color: #5B21B6;">Waiting on {{ $session->student?->name ?? 'the student' }}</span>
+                            <div style="font-size: 12px; color: rgb(var(--c-gray-500));">
+                                <span style="font-weight: 700; color: rgb(var(--c-violet-800));">Waiting on {{ $session->student?->name ?? 'the student' }}</span>
                                 · offered {{ $session->slots()->map(fn ($slot) => $slot->format('D j M, H:i'))->implode(' · ') ?: 'no times left' }}
                             </div>
                         @endif
 
-                        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 12px; color: #6B7280;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 12px; color: rgb(var(--c-gray-500));">
                             <span style="display: flex; align-items: center; gap: 5px;">
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                                 @if($session->displayAt())
                                     {{ $session->displayAt()->format('D j M Y, H:i') }}
-                                    @if(!$session->scheduled_at) <span style="color: #9CA3AF;">(requested)</span> @endif
+                                    @if(!$session->scheduled_at) <span style="color: rgb(var(--c-gray-400));">(requested)</span> @endif
                                 @else
                                     No time proposed
                                 @endif
@@ -880,7 +880,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </span>
                         </div>
 
-                        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 14px; border-top: 1px solid #F3F4F6;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 14px; border-top: 1px solid rgb(var(--c-gray-100));">
                             @if($session->isScheduled() && $session->meeting_link)
                                 <a href="{{ $session->meeting_link }}" target="_blank" rel="noopener"
                                    style="padding: 8px 16px; border-radius: 8px; background: #2563EB; color: white; font-size: 13px; font-weight: 600; text-decoration: none;">
@@ -890,7 +890,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                             @if($session->isScheduled())
                                 <a href="{{ $session->googleCalendarUrl() }}" target="_blank" rel="noopener"
-                                   style="padding: 8px 16px; border-radius: 8px; border: 1px solid #D1D5DB; background: white; color: #374151; font-size: 13px; font-weight: 600; text-decoration: none;">
+                                   style="padding: 8px 16px; border-radius: 8px; border: 1px solid rgb(var(--c-gray-300)); background: rgb(var(--c-white)); color: rgb(var(--c-gray-700)); font-size: 13px; font-weight: 600; text-decoration: none;">
                                     Add to calendar
                                 </a>
                             @endif
@@ -898,25 +898,25 @@ new #[Layout('layouts.app')] class extends Component {
                             @if($tab === 'incoming')
                                 @if($session->isOpen())
                                     <button wire:click="respondTo({{ $session->id }})"
-                                            style="padding: 8px 16px; border-radius: 8px; border: none; background: {{ $session->isPending() ? '#111827' : '#F3F4F6' }}; color: {{ $session->isPending() ? 'white' : '#374151' }}; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                            style="padding: 8px 16px; border-radius: 8px; border: none; background: {{ $session->isPending() ? 'rgb(var(--s-gray-900))' : 'rgb(var(--c-gray-100))' }}; color: {{ $session->isPending() ? 'white' : 'rgb(var(--c-gray-700))' }}; font-size: 13px; font-weight: 600; cursor: pointer;">
                                         {{ $session->isPending() ? 'Offer times' : 'Change times' }}
                                     </button>
                                 @endif
                                 @if($session->isPending() || $session->isProposed())
                                     <button wire:click="declineSession({{ $session->id }})" wire:confirm="Decline this session request?"
-                                            style="padding: 8px 16px; border-radius: 8px; border: 1px solid #FECACA; background: white; color: #B91C1C; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                            style="padding: 8px 16px; border-radius: 8px; border: 1px solid rgb(var(--c-red-200)); background: rgb(var(--c-white)); color: rgb(var(--c-red-700)); font-size: 13px; font-weight: 600; cursor: pointer;">
                                         Decline
                                     </button>
                                 @endif
                                 @if($session->isScheduled())
                                     <button wire:click="completeSession({{ $session->id }})"
-                                            style="padding: 8px 16px; border-radius: 8px; border: 1px solid #A7F3D0; background: white; color: #047857; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                            style="padding: 8px 16px; border-radius: 8px; border: 1px solid rgb(var(--c-emerald-200)); background: rgb(var(--c-white)); color: rgb(var(--c-emerald-700)); font-size: 13px; font-weight: 600; cursor: pointer;">
                                         Mark completed
                                     </button>
                                 @endif
                             @elseif($session->isOpen())
                                 <button wire:click="cancelRequest({{ $session->id }})" wire:confirm="Cancel this session?"
-                                        style="padding: 8px 16px; border-radius: 8px; border: 1px solid #D1D5DB; background: white; color: #4B5563; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                        style="padding: 8px 16px; border-radius: 8px; border: 1px solid rgb(var(--c-gray-300)); background: rgb(var(--c-white)); color: rgb(var(--c-gray-600)); font-size: 13px; font-weight: 600; cursor: pointer;">
                                     Cancel request
                                 </button>
                             @endif
@@ -925,14 +925,14 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </div>
         @else
-            <div style="text-align: center; padding: 80px 20px; background: white; border: 1px dashed #D1D5DB; border-radius: 14px;">
-                <svg width="48" height="48" fill="none" stroke="#9CA3AF" stroke-width="1.5" viewBox="0 0 24 24" style="margin: 0 auto 14px; display: block;">
+            <div style="text-align: center; padding: 80px 20px; background: rgb(var(--c-white)); border: 1px dashed rgb(var(--c-gray-300)); border-radius: 14px;">
+                <svg width="48" height="48" fill="none" stroke-width="1.5" viewBox="0 0 24 24" style="stroke: rgb(var(--c-gray-400)); margin: 0 auto 14px; display: block;">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <h3 style="font-size: 16px; font-weight: 600; color: #374151; margin: 0 0 8px;">
+                <h3 style="font-size: 16px; font-weight: 600; color: rgb(var(--c-gray-700)); margin: 0 0 8px;">
                     {{ $tab === 'mine' ? 'No sessions requested yet' : 'No one has asked for a session yet' }}
                 </h3>
-                <p style="font-size: 14px; color: #6B7280; margin: 0 0 20px;">
+                <p style="font-size: 14px; color: rgb(var(--c-gray-500)); margin: 0 0 20px;">
                     {{ $tab === 'mine'
                         ? 'Book one-to-one time with the mentor of any course you are taking.'
                         : 'When a student on one of your courses requests a session, it lands here.' }}

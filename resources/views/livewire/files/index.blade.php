@@ -163,13 +163,13 @@ new #[Layout('layouts.app')] class extends Component {
     public function typeGroups()
     {
         return [
-            'image' => ['label' => 'Images', 'types' => ['image'], 'bg' => '#F5F3FF', 'color' => '#7C3AED'],
-            'pdf' => ['label' => 'PDFs', 'types' => ['pdf'], 'bg' => '#FEF2F2', 'color' => '#DC2626'],
-            'document' => ['label' => 'Documents', 'types' => ['word'], 'bg' => '#EFF6FF', 'color' => '#2563EB'],
-            'spreadsheet' => ['label' => 'Spreadsheets', 'types' => ['excel'], 'bg' => '#ECFDF5', 'color' => '#059669'],
-            'video' => ['label' => 'Videos', 'types' => ['video'], 'bg' => '#FFF7ED', 'color' => '#EA580C'],
-            'audio' => ['label' => 'Audio', 'types' => ['audio'], 'bg' => '#FDF2F8', 'color' => '#DB2777'],
-            'other' => ['label' => 'Other', 'types' => [], 'bg' => '#F3F4F6', 'color' => '#4B5563'],
+            'image' => ['label' => 'Images', 'types' => ['image'], 'bg' => 'rgb(var(--c-violet-50))', 'color' => 'rgb(var(--c-violet-600))'],
+            'pdf' => ['label' => 'PDFs', 'types' => ['pdf'], 'bg' => 'rgb(var(--c-red-50))', 'color' => 'rgb(var(--c-red-600))'],
+            'document' => ['label' => 'Documents', 'types' => ['word'], 'bg' => 'rgb(var(--c-blue-50))', 'color' => 'rgb(var(--c-blue-600))'],
+            'spreadsheet' => ['label' => 'Spreadsheets', 'types' => ['excel'], 'bg' => 'rgb(var(--c-emerald-50))', 'color' => 'rgb(var(--c-emerald-600))'],
+            'video' => ['label' => 'Videos', 'types' => ['video'], 'bg' => 'rgb(var(--c-orange-50))', 'color' => 'rgb(var(--c-orange-600))'],
+            'audio' => ['label' => 'Audio', 'types' => ['audio'], 'bg' => 'rgb(var(--c-pink-50))', 'color' => 'rgb(var(--c-pink-600))'],
+            'other' => ['label' => 'Other', 'types' => [], 'bg' => 'rgb(var(--c-gray-100))', 'color' => 'rgb(var(--c-gray-600))'],
         ];
     }
 
@@ -203,7 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     @if (session('success'))
-        <div style="background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+        <div style="background-color: rgb(var(--c-emerald-100)); color: rgb(var(--c-emerald-800)); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
             {{ session('success') }}
         </div>
     @endif
@@ -303,20 +303,20 @@ new #[Layout('layouts.app')] class extends Component {
                            x-ref="nameInput"
                            x-bind:disabled="multiple"
                            x-bind:style="multiple
-                               ? { background: '#F3F4F6', color: '#9CA3AF', cursor: 'not-allowed' }
+                               ? { background: 'rgb(var(--c-gray-100))', color: 'rgb(var(--c-gray-400))', cursor: 'not-allowed' }
                                : { background: '', color: '', cursor: '' }"
-                           style="width: 100%; padding: 10px; border: 1px dashed #D1D5DB; border-radius: 8px;" />
-                    <div x-show="multiple" x-cloak style="font-size: 12px; color: #6B7280; margin-top: 5px;">
+                           style="width: 100%; padding: 10px; border: 1px dashed rgb(var(--c-gray-300)); border-radius: 8px;" />
+                    <div x-show="multiple" x-cloak style="font-size: 12px; color: rgb(var(--c-gray-500)); margin-top: 5px;">
                         Multiple files selected — each keeps its original name.
                     </div>
                 </div>
 
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Select Files</label>
-                    <input type="file" multiple x-ref="fileInput" x-on:change="pickFiles($event)" style="width: 100%; padding: 10px; border: 1px dashed #D1D5DB; border-radius: 8px;">
+                    <input type="file" multiple x-ref="fileInput" x-on:change="pickFiles($event)" style="width: 100%; padding: 10px; border: 1px dashed rgb(var(--c-gray-300)); border-radius: 8px;">
                 </div>
 
-                <div x-show="selected.length" x-cloak style="margin-bottom: 15px; font-size: 13px; color: #4B5563;">
+                <div x-show="selected.length" x-cloak style="margin-bottom: 15px; font-size: 13px; color: rgb(var(--c-gray-600));">
                     <strong>Ready to upload:</strong>
                     <ul style="margin: 6px 0 0; padding-left: 18px;">
                         <template x-for="fileName in selected" :key="fileName">
@@ -337,31 +337,31 @@ new #[Layout('layouts.app')] class extends Component {
         <div style="flex: 2;">
             <!-- Upload Queue: one row, one progress bar, one retry per file -->
             <div wire:ignore x-show="queue.length" x-cloak style="margin-bottom: 20px;">
-                <div style="font-size: 13px; font-weight: 600; color: #4B5563; margin-bottom: 10px;">
+                <div style="font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-600)); margin-bottom: 10px;">
                     Uploads (<span x-text="queue.filter(item => item.status === 'uploading').length"></span> in progress)
                 </div>
 
                 <template x-for="item in queue" :key="item.id">
-                    <div style="background: #ffffff; border: 1px solid #E5E7EB; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;">
+                    <div style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px;">
                             <div style="min-width: 0;">
-                                <div style="font-size: 14px; font-weight: 600; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="item.name"></div>
+                                <div style="font-size: 14px; font-weight: 600; color: rgb(var(--c-gray-900)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="item.name"></div>
                                 <div style="font-size: 12px; margin-top: 3px;"
-                                     x-bind:style="{ color: item.status === 'failed' ? '#DC2626' : (item.status === 'done' ? '#059669' : '#6B7280') }"
+                                     x-bind:style="{ color: item.status === 'failed' ? 'rgb(var(--c-red-600))' : (item.status === 'done' ? 'rgb(var(--c-emerald-600))' : 'rgb(var(--c-gray-500))') }"
                                      x-text="item.status === 'failed' ? item.error : (item.status === 'done' ? 'Uploaded' : 'Uploading… ' + item.progress + '%')"></div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                                 <button type="button" x-show="item.status === 'failed'" x-on:click="retry(item)"
-                                        style="background: #EFF6FF; color: #2563EB; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                        style="background: rgb(var(--c-blue-50)); color: rgb(var(--c-blue-600)); border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
                                     Retry
                                 </button>
                                 <button type="button" x-show="item.status !== 'uploading'" x-on:click="dismiss(item.id)"
-                                        style="background: #F3F4F6; color: #6B7280; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                        style="background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-500)); border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
                                     Dismiss
                                 </button>
                             </div>
                         </div>
-                        <div style="height: 6px; background: #E5E7EB; border-radius: 4px; margin-top: 12px; overflow: hidden;">
+                        <div style="height: 6px; background: rgb(var(--c-gray-200)); border-radius: 4px; margin-top: 12px; overflow: hidden;">
                             <div x-bind:style="{
                                      width: item.progress + '%',
                                      background: item.status === 'failed' ? '#DC2626' : (item.status === 'done' ? '#059669' : '#4F46E5'),
@@ -375,25 +375,25 @@ new #[Layout('layouts.app')] class extends Component {
             <!-- Search + Sort -->
             <div style="display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
                 <div style="position: relative; flex: 1; min-width: 220px;">
-                    <svg width="16" height="16" fill="none" stroke="#9CA3AF" viewBox="0 0 24 24" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" style="stroke: rgb(var(--c-gray-400)); position: absolute; left: 14px; top: 50%; transform: translateY(-50%);">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path>
                     </svg>
                     <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search files by name..."
-                           style="width: 100%; padding: 11px 14px 11px 40px; border-radius: 8px; border: 1px solid #D1D5DB; font-size: 13px; outline: none;">
+                           style="width: 100%; padding: 11px 14px 11px 40px; border-radius: 8px; border: 1px solid rgb(var(--c-gray-300)); font-size: 13px; outline: none;">
                 </div>
 
                 @php($sortOption = $this->sortOptions()[$sort] ?? $this->sortOptions()['recent'])
                 @php($sortDirection = $direction === 'asc' ? 'asc' : 'desc')
                 <div style="display: flex; align-items: stretch; gap: 8px;">
                     <select wire:change="selectSort($event.target.value)" aria-label="Sort files by"
-                            style="padding: 11px 14px; border-radius: 8px; border: 1px solid #D1D5DB; font-size: 13px; font-weight: 600; color: #4B5563; background: #ffffff; cursor: pointer; outline: none;">
+                            style="padding: 11px 14px; border-radius: 8px; border: 1px solid rgb(var(--c-gray-300)); font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-600)); background: rgb(var(--c-white)); cursor: pointer; outline: none;">
                         @foreach ($this->sortOptions() as $key => $option)
                             <option value="{{ $key }}" @selected($key === $sort)>Sort: {{ $option['label'] }}</option>
                         @endforeach
                     </select>
 
                     <button type="button" wire:click="toggleDirection" title="{{ $sortOption[$sortDirection] }}"
-                            style="display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-radius: 8px; border: 1px solid #D1D5DB; background: #ffffff; font-size: 13px; font-weight: 600; color: #4B5563; cursor: pointer; white-space: nowrap;">
+                            style="display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-radius: 8px; border: 1px solid rgb(var(--c-gray-300)); background: rgb(var(--c-white)); font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-600)); cursor: pointer; white-space: nowrap;">
                         <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             @if ($sortDirection === 'asc')
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9M3 12h5m5 8V8m0 0l-4 4m4-4l4 4"></path>
@@ -410,15 +410,15 @@ new #[Layout('layouts.app')] class extends Component {
             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
                 @php($counts = $this->typeCounts)
                 <button type="button" wire:click="selectType('all')"
-                        style="border: 1px solid {{ $type === 'all' ? '#2563EB' : '#E5E7EB' }}; background: {{ $type === 'all' ? '#2563EB' : '#ffffff' }}; color: {{ $type === 'all' ? '#ffffff' : '#4B5563' }}; padding: 7px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s;">
+                        style="border: 1px solid {{ $type === 'all' ? 'rgb(var(--c-blue-600))' : 'rgb(var(--c-gray-200))' }}; background: {{ $type === 'all' ? '#2563EB' : 'rgb(var(--c-white))' }}; color: {{ $type === 'all' ? '#ffffff' : 'rgb(var(--c-gray-600))' }}; padding: 7px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s;">
                     All Files
-                    <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; background: {{ $type === 'all' ? 'rgba(255,255,255,0.25)' : '#F3F4F6' }}; color: {{ $type === 'all' ? '#ffffff' : '#6B7280' }};">{{ $counts['all'] }}</span>
+                    <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; background: {{ $type === 'all' ? 'rgba(255,255,255,0.25)' : 'rgb(var(--c-gray-100))' }}; color: {{ $type === 'all' ? '#ffffff' : 'rgb(var(--c-gray-500))' }};">{{ $counts['all'] }}</span>
                 </button>
 
                 @foreach ($this->typeGroups() as $key => $group)
                     @continue($counts[$key] === 0 && $type !== $key)
                     <button type="button" wire:click="selectType('{{ $key }}')" wire:key="filter-{{ $key }}"
-                            style="border: 1px solid {{ $type === $key ? $group['color'] : '#E5E7EB' }}; background: {{ $type === $key ? $group['color'] : '#ffffff' }}; color: {{ $type === $key ? '#ffffff' : '#4B5563' }}; padding: 7px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s;">
+                            style="border: 1px solid {{ $type === $key ? $group['color'] : 'rgb(var(--c-gray-200))' }}; background: {{ $type === $key ? $group['color'] : 'rgb(var(--c-white))' }}; color: {{ $type === $key ? '#ffffff' : 'rgb(var(--c-gray-600))' }}; padding: 7px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s;">
                         {{ $group['label'] }}
                         <span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; background: {{ $type === $key ? 'rgba(255,255,255,0.25)' : $group['bg'] }}; color: {{ $type === $key ? '#ffffff' : $group['color'] }};">{{ $counts[$key] }}</span>
                     </button>
@@ -435,12 +435,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     <input type="text" wire:model="editingName" maxlength="255"
                                            wire:keydown.escape="cancelRename"
                                            x-init="$nextTick(() => $el.focus())"
-                                           style="flex: 1; min-width: 200px; padding: 8px 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; font-weight: 600;">
+                                           style="flex: 1; min-width: 200px; padding: 8px 10px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 14px; font-weight: 600;">
                                     <button type="submit" style="background: #2563EB; color: #ffffff; border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer;">Save</button>
-                                    <button type="button" wire:click="cancelRename" style="background: #F3F4F6; color: #6B7280; border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancel</button>
+                                    <button type="button" wire:click="cancelRename" style="background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-500)); border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancel</button>
                                 </form>
                                 @error('editingName')
-                                    <div style="color: #EF4444; font-size: 12px; margin-top: 5px;">{{ $message }}</div>
+                                    <div style="color: rgb(var(--c-red-500)); font-size: 12px; margin-top: 5px;">{{ $message }}</div>
                                 @enderror
                             @else
                                 <div class="content-name">{{ $file->name }}</div>
@@ -451,13 +451,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     <span>{{ $file->sizeForHumans() }}</span>
                                 @endif
                                 <span>Uploaded {{ $file->created_at->diffForHumans() }}</span>
-                                <span><a href="{{ asset('storage/' . $file->file_path) }}" target="_blank" style="color: #2563EB; text-decoration: none;">View File</a></span>
+                                <span><a href="{{ asset('storage/' . $file->file_path) }}" target="_blank" style="color: rgb(var(--c-blue-600)); text-decoration: none;">View File</a></span>
                             </div>
                         </div>
                         <div class="action-area" style="display: flex; align-items: center; gap: 8px;">
                             @if ($editingId !== $file->id)
                                 <button type="button" wire:click="startRename({{ $file->id }})" title="Rename file"
-                                        style="background: #EFF6FF; color: #2563EB; border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                                        style="background: rgb(var(--c-blue-50)); color: rgb(var(--c-blue-600)); border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
                                     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                     </svg>
@@ -465,13 +465,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 </button>
                             @endif
                             <button type="button" wire:click="delete({{ $file->id }})" wire:confirm="Are you sure you want to delete this file?"
-                                    style="background: #FEE2E2; color: #EF4444; border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                                    style="background: rgb(var(--c-red-100)); color: rgb(var(--c-red-500)); border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer;">
                                 Delete
                             </button>
                         </div>
                     </div>
                 @empty
-                    <div class="content-card" style="flex-direction: column; align-items: center; justify-content: center; padding: 40px; color: #6B7280; text-align: center; gap: 12px;">
+                    <div class="content-card" style="flex-direction: column; align-items: center; justify-content: center; padding: 40px; color: rgb(var(--c-gray-500)); text-align: center; gap: 12px;">
                         @if ($type === 'all' && trim($search) === '')
                             <div>You have not uploaded any files yet.</div>
                         @else
@@ -485,7 +485,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endif
                             </div>
                             <button type="button" wire:click="clearFilters"
-                                    style="background: #EFF6FF; color: #2563EB; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                    style="background: rgb(var(--c-blue-50)); color: rgb(var(--c-blue-600)); border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
                                 Clear filters
                             </button>
                         @endif

@@ -447,12 +447,12 @@ new #[Layout('layouts.app')] class extends Component
             flex-shrink: 0;
             overflow-y: auto;
             padding: 28px 24px 48px;
-            background: #F9FAFB;
+            background: rgb(var(--c-gray-50));
             border-left: 1px solid var(--border-color);
         }
 
         .home-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-        .home-greeting { font-size: 26px; font-weight: 500; color: #111827; margin: 0 0 4px; }
+        .home-greeting { font-size: 26px; font-weight: 500; color: rgb(var(--c-gray-900)); margin: 0 0 4px; }
         .home-greeting strong { font-weight: 800; }
         .home-subgreeting { font-size: 13px; color: var(--text-secondary); margin: 0; }
 
@@ -461,18 +461,18 @@ new #[Layout('layouts.app')] class extends Component
 
         .class-picker-btn {
             display: flex; align-items: center; gap: 8px;
-            background: #ffffff;
-            border: 1px solid #D1D5DB;
+            background: rgb(var(--c-white));
+            border: 1px solid rgb(var(--c-gray-300));
             border-radius: 9999px;
             padding: 9px 14px;
             font-size: 13px;
             font-weight: 600;
-            color: #374151;
+            color: rgb(var(--c-gray-700));
             cursor: pointer;
             max-width: 260px;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .class-picker-btn:hover { border-color: #9CA3AF; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08); }
+        .class-picker-btn:hover { border-color: rgb(var(--c-gray-400)); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08); }
         .class-picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .class-picker-menu {
@@ -483,8 +483,8 @@ new #[Layout('layouts.app')] class extends Component
             min-width: 250px;
             max-height: 300px;
             overflow-y: auto;
-            background: #ffffff;
-            border: 1px solid #D1D5DB;
+            background: rgb(var(--c-white));
+            border: 1px solid rgb(var(--c-gray-300));
             border-radius: 10px;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
             padding: 4px;
@@ -499,18 +499,18 @@ new #[Layout('layouts.app')] class extends Component
             padding: 10px 12px;
             font-size: 13px;
             font-weight: 600;
-            color: #111827;
+            color: rgb(var(--c-gray-900));
             text-align: left;
             cursor: pointer;
         }
-        .class-picker-option:hover { background: #F3F4F6; }
-        .class-picker-option.selected { background: #EFF6FF; color: var(--primary-blue); }
+        .class-picker-option:hover { background: rgb(var(--c-gray-100)); }
+        .class-picker-option.selected { background: rgb(var(--c-blue-50)); color: var(--primary-blue); }
 
         .class-picker-hint { font-size: 11px; font-weight: 500; color: var(--text-secondary); flex-shrink: 0; }
-        .class-picker-option.selected .class-picker-hint { color: #60A5FA; }
+        .class-picker-option.selected .class-picker-hint { color: rgb(var(--c-blue-400)); }
 
         .home-card {
-            background: #ffffff;
+            background: rgb(var(--c-white));
             border: 1px solid var(--border-color);
             border-radius: 14px;
             box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
@@ -522,15 +522,15 @@ new #[Layout('layouts.app')] class extends Component
         /* Which class a card belongs to, when there is one card per class. */
         .resume-class {
             display: inline-block; vertical-align: 2px; margin-left: 8px;
-            font-size: 11px; font-weight: 700; color: #4338CA;
-            background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 999px; padding: 1px 8px;
+            font-size: 11px; font-weight: 700; color: rgb(var(--c-indigo-700));
+            background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); border-radius: 999px; padding: 1px 8px;
         }
 
         .resume-art {
             width: 130px;
             flex-shrink: 0;
-            background: #ECFDF5;
-            border-right: 1px solid #D1FAE5;
+            background: rgb(var(--c-emerald-50));
+            border-right: 1px solid rgb(var(--c-emerald-100));
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -541,22 +541,22 @@ new #[Layout('layouts.app')] class extends Component
         .resume-art-badge {
             width: 34px; height: 34px;
             border-radius: 10px;
-            background: #10B981;
+            background: rgb(var(--c-emerald-500));
             color: #ffffff;
             display: flex; align-items: center; justify-content: center;
         }
 
         .resume-bars { display: flex; align-items: flex-end; gap: 3px; height: 26px; }
-        .resume-bars span { width: 4px; border-radius: 2px; background: #34D399; }
+        .resume-bars span { width: 4px; border-radius: 2px; background: rgb(var(--c-emerald-400)); }
 
         .resume-body { flex: 1; min-width: 0; padding: 20px 24px; display: flex; align-items: center; gap: 20px; }
         .resume-copy { flex: 1; min-width: 0; }
-        .resume-title { font-size: 16px; font-weight: 800; color: #111827; margin-bottom: 2px; }
+        .resume-title { font-size: 16px; font-weight: 800; color: rgb(var(--c-gray-900)); margin-bottom: 2px; }
         .resume-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
-        .resume-context { font-size: 13.5px; font-weight: 600; color: #374151; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .resume-context { font-size: 13.5px; font-weight: 600; color: rgb(var(--c-gray-700)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .btn-primary {
-            background: var(--primary-blue);
+            background: #2563EB;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -574,20 +574,20 @@ new #[Layout('layouts.app')] class extends Component
         .btn-primary:hover { background: #1D4ED8; }
 
         /* Latest class band */
-        .latest-block { border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; margin-bottom: 32px; border-bottom: 3px solid #F59E0B; }
+        .latest-block { border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; margin-bottom: 32px; border-bottom: 3px solid rgb(var(--c-amber-500)); }
 
         .latest-head {
-            background: #FEF3C7;
+            background: rgb(var(--c-amber-100));
             padding: 12px 20px;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.5px;
             text-transform: uppercase;
-            color: #92400E;
+            color: rgb(var(--c-amber-800));
         }
-        .latest-head span { color: #B45309; font-weight: 600; }
+        .latest-head span { color: rgb(var(--c-amber-700)); font-weight: 600; }
 
-        .latest-body { background: #ffffff; padding: 18px 20px; display: flex; align-items: center; gap: 18px; }
+        .latest-body { background: rgb(var(--c-white)); padding: 18px 20px; display: flex; align-items: center; gap: 18px; }
 
         .date-chip {
             width: 58px; height: 58px;
@@ -595,13 +595,13 @@ new #[Layout('layouts.app')] class extends Component
             border: 1px solid var(--border-color);
             border-radius: 10px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: #ffffff;
+            background: rgb(var(--c-white));
         }
-        .date-chip-month { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #F59E0B; letter-spacing: 0.5px; }
-        .date-chip-day { font-size: 20px; font-weight: 800; color: #111827; line-height: 1.1; }
+        .date-chip-month { font-size: 10px; font-weight: 700; text-transform: uppercase; color: rgb(var(--c-amber-500)); letter-spacing: 0.5px; }
+        .date-chip-day { font-size: 20px; font-weight: 800; color: rgb(var(--c-gray-900)); line-height: 1.1; }
 
-        .latest-title { font-size: 17px; font-weight: 700; color: #111827; }
-        .latest-meta { font-size: 12.5px; color: #F59E0B; font-weight: 600; margin-top: 2px; }
+        .latest-title { font-size: 17px; font-weight: 700; color: rgb(var(--c-gray-900)); }
+        .latest-meta { font-size: 12.5px; color: rgb(var(--c-amber-500)); font-weight: 600; margin-top: 2px; }
 
         .btn-solid-dark {
             background: #312E81;
@@ -619,19 +619,19 @@ new #[Layout('layouts.app')] class extends Component
         .btn-solid-dark:hover { background: #3730A3; }
 
         /* Upcoming class band: the latest-class band in information blue */
-        .upcoming-block { border-bottom-color: #2563EB; }
-        .upcoming-block .latest-head { background: #DBEAFE; color: #1E3A8A; }
-        .upcoming-block .latest-head span { color: #1D4ED8; }
-        .upcoming-block .date-chip-month { color: #2563EB; }
-        .upcoming-block .latest-meta { color: #2563EB; }
-        .upcoming-details-btn { background: #ffffff; color: var(--primary-blue); border: 1px solid #BFDBFE; }
-        .upcoming-details-btn:hover { background: #EFF6FF; }
+        .upcoming-block { border-bottom-color: rgb(var(--c-blue-600)); }
+        .upcoming-block .latest-head { background: rgb(var(--c-blue-100)); color: rgb(var(--c-blue-900)); }
+        .upcoming-block .latest-head span { color: rgb(var(--c-blue-700)); }
+        .upcoming-block .date-chip-month { color: rgb(var(--c-blue-600)); }
+        .upcoming-block .latest-meta { color: rgb(var(--c-blue-600)); }
+        .upcoming-details-btn { background: rgb(var(--c-white)); color: var(--primary-blue); border: 1px solid rgb(var(--c-blue-200)); }
+        .upcoming-details-btn:hover { background: rgb(var(--c-blue-50)); }
 
         /* Module carousel */
         .module-tab {
             display: inline-block;
-            background: #FEF3C7;
-            color: #92400E;
+            background: rgb(var(--c-amber-100));
+            color: rgb(var(--c-amber-800));
             border: 1px solid var(--border-color);
             border-bottom: none;
             border-radius: 10px 10px 0 0;
@@ -642,10 +642,10 @@ new #[Layout('layouts.app')] class extends Component
             text-transform: uppercase;
         }
 
-        .module-panel { border: 1px solid var(--border-color); border-radius: 0 14px 14px 14px; overflow: hidden; background: #ffffff; }
+        .module-panel { border: 1px solid var(--border-color); border-radius: 0 14px 14px 14px; overflow: hidden; background: rgb(var(--c-white)); }
 
         .module-panel-head {
-            background: #F9FAFB;
+            background: rgb(var(--c-gray-50));
             border-bottom: 1px solid var(--border-color);
             padding: 16px 20px;
             display: flex; align-items: center; gap: 14px;
@@ -656,25 +656,25 @@ new #[Layout('layouts.app')] class extends Component
             flex-shrink: 0;
             border-radius: 9999px;
             border: none;
-            background: #4B5563;
+            background: rgb(var(--s-gray-600));
             color: #ffffff;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer;
             transition: background-color 0.15s;
         }
-        .carousel-btn:hover:not(:disabled) { background: #111827; }
-        .carousel-btn:disabled { background: #E5E7EB; color: #9CA3AF; cursor: default; }
+        .carousel-btn:hover:not(:disabled) { background: rgb(var(--s-gray-900)); }
+        .carousel-btn:disabled { background: rgb(var(--c-gray-200)); color: rgb(var(--c-gray-400)); cursor: default; }
 
         .module-panel-title { flex: 1; min-width: 0; text-align: center; }
         .module-panel-course { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); }
-        .module-panel-name { font-size: 17px; font-weight: 700; color: #111827; margin-top: 2px; }
+        .module-panel-name { font-size: 17px; font-weight: 700; color: rgb(var(--c-gray-900)); margin-top: 2px; }
 
-        .module-panel-body { background: #F5F8FF; padding: 24px; }
+        .module-panel-body { background: rgb(var(--c-gray-50)); padding: 24px; }
 
         .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 620px; margin: 0 auto; }
 
         .stat-tile {
-            background: #ffffff;
+            background: rgb(var(--c-white));
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 16px;
@@ -682,20 +682,20 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         .stat-icon { width: 42px; height: 42px; border-radius: 9999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-        .stat-value { font-size: 19px; font-weight: 700; color: #111827; line-height: 1.1; }
+        .stat-value { font-size: 19px; font-weight: 700; color: rgb(var(--c-gray-900)); line-height: 1.1; }
         .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
         .module-progress { max-width: 620px; margin: 20px auto 0; }
-        .progress-track { height: 8px; border-radius: 4px; background: #E0E7FF; overflow: hidden; }
-        .progress-value { height: 100%; border-radius: 4px; background: var(--primary-blue); }
+        .progress-track { height: 8px; border-radius: 4px; background: rgb(var(--c-indigo-100)); overflow: hidden; }
+        .progress-value { height: 100%; border-radius: 4px; background: #2563EB; }
         .progress-caption { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
 
-        .module-panel-foot { background: #ffffff; border-top: 1px solid var(--border-color); padding: 14px; text-align: center; }
+        .module-panel-foot { background: rgb(var(--c-white)); border-top: 1px solid var(--border-color); padding: 14px; text-align: center; }
         .module-panel-foot a { color: var(--primary-blue); font-size: 13px; font-weight: 600; text-decoration: none; }
         .module-panel-foot a:hover { text-decoration: underline; }
 
         /* Right rail */
-        .side-heading { font-size: 17px; font-weight: 700; color: #111827; margin: 0 0 2px; }
+        .side-heading { font-size: 17px; font-weight: 700; color: rgb(var(--c-gray-900)); margin: 0 0 2px; }
         .side-sub { font-size: 12.5px; color: var(--text-secondary); margin: 0 0 14px; }
 
 
@@ -703,7 +703,7 @@ new #[Layout('layouts.app')] class extends Component
             display: inline-flex; align-items: center; gap: 5px;
             font-size: 11px; font-weight: 700;
             padding: 2px 8px; border-radius: 9999px;
-            color: #B91C1C; background: #FEE2E2; border: 1px solid #FCA5A5;
+            color: rgb(var(--c-red-700)); background: rgb(var(--c-red-100)); border: 1px solid rgb(var(--c-red-300));
         }
 
         .side-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
@@ -711,27 +711,27 @@ new #[Layout('layouts.app')] class extends Component
         .side-row {
             display: block;
             text-decoration: none;
-            background: #ffffff;
+            background: rgb(var(--c-white));
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 14px 16px;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .side-row:hover { border-color: #C7D2FE; box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06); }
+        .side-row:hover { border-color: rgb(var(--c-indigo-200)); box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06); }
 
-        .side-row-title { font-size: 13.5px; font-weight: 700; color: #111827; }
+        .side-row-title { font-size: 13.5px; font-weight: 700; color: rgb(var(--c-gray-900)); }
         .side-row-done {
             display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 9999px;
-            background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857;
+            background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); color: rgb(var(--c-emerald-700));
             font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
             vertical-align: middle;
         }
         .side-row-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
 
-        .side-empty { font-size: 13px; color: var(--text-secondary); background: #ffffff; border: 1px dashed var(--border-color); border-radius: 12px; padding: 16px; }
+        .side-empty { font-size: 13px; color: var(--text-secondary); background: rgb(var(--c-white)); border: 1px dashed var(--border-color); border-radius: 12px; padding: 16px; }
 
-        .mini-track { height: 6px; border-radius: 3px; background: #EEF2FF; margin-top: 10px; overflow: hidden; }
-        .mini-value { height: 100%; border-radius: 3px; background: #6366F1; }
+        .mini-track { height: 6px; border-radius: 3px; background: rgb(var(--c-indigo-50)); margin-top: 10px; overflow: hidden; }
+        .mini-value { height: 100%; border-radius: 3px; background: rgb(var(--c-indigo-500)); }
 
         @media (max-width: 1180px) {
             .home-wrap { flex-direction: column; overflow-y: auto; }
@@ -763,12 +763,12 @@ new #[Layout('layouts.app')] class extends Component
             @if($this->classrooms->count() > 1)
                 <div class="class-picker" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                     <button type="button" class="class-picker-btn" @click="open = !open">
-                        <svg width="16" height="16" fill="none" stroke="#6B7280" stroke-width="2" viewBox="0 0 24 24">
+                        <svg width="16" height="16" fill="none" stroke-width="2" viewBox="0 0 24 24" style="stroke: rgb(var(--c-gray-500));">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422A12.083 12.083 0 0112 20.055a12.083 12.083 0 01-6.16-9.477L12 14z" />
                         </svg>
                         <span class="class-picker-value">{{ $this->currentClassroom?->title ?? 'All classes' }}</span>
-                        <svg width="14" height="14" fill="none" stroke="#6B7280" stroke-width="2" viewBox="0 0 24 24"
-                             :style="open ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.2s;">
+                        <svg width="14" height="14" fill="none" stroke-width="2" viewBox="0 0 24 24"
+                             :style="open ? 'transform: rotate(180deg);' : ''" style="stroke: rgb(var(--c-gray-500)); transition: transform 0.2s;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
@@ -970,7 +970,7 @@ new #[Layout('layouts.app')] class extends Component
                     <div class="module-panel-body">
                         <div class="stat-grid">
                             <div class="stat-tile">
-                                <div class="stat-icon" style="background: #DBEAFE; color: #2563EB;">
+                                <div class="stat-icon" style="background: rgb(var(--c-blue-100)); color: rgb(var(--c-blue-600));">
                                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
@@ -983,7 +983,7 @@ new #[Layout('layouts.app')] class extends Component
                             </div>
 
                             <div class="stat-tile">
-                                <div class="stat-icon" style="background: #FEF3C7; color: #D97706;">
+                                <div class="stat-icon" style="background: rgb(var(--c-amber-100)); color: rgb(var(--c-amber-600));">
                                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
@@ -995,7 +995,7 @@ new #[Layout('layouts.app')] class extends Component
                             </div>
 
                             <div class="stat-tile">
-                                <div class="stat-icon" style="background: #EDE9FE; color: #7C3AED;">
+                                <div class="stat-icon" style="background: rgb(var(--c-violet-100)); color: rgb(var(--c-violet-600));">
                                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                     </svg>
@@ -1007,7 +1007,7 @@ new #[Layout('layouts.app')] class extends Component
                             </div>
 
                             <div class="stat-tile">
-                                <div class="stat-icon" style="background: #FEE2E2; color: #DC2626;">
+                                <div class="stat-icon" style="background: rgb(var(--c-red-100)); color: rgb(var(--c-red-600));">
                                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                                     </svg>

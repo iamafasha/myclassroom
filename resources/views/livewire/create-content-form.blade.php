@@ -757,14 +757,14 @@ new #[Layout('layouts.app')] class extends Component
         .ccf-layout { flex-direction: column; align-items: stretch; }
         .ccf-preview { width: 100% !important; position: static !important; }
     }
-    .ccf-status { font-size: 12px; font-weight: 500; color: #6B7280; display: inline-flex; align-items: center; gap: 6px; }
+    .ccf-status { font-size: 12px; font-weight: 500; color: rgb(var(--c-gray-500)); display: inline-flex; align-items: center; gap: 6px; }
     .ccf-status-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
-    .ccf-num { width: 80px; padding: 4px 6px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 13px; outline: none; }
-    .ccf-num:focus { border-color: #6366F1; box-shadow: 0 0 0 2px rgba(99, 102, 241, .15); }
-    .ccf-mark { font: inherit; font-size: 12px; font-weight: 600; color: #4338CA; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-    .ccf-mark:hover { background: #E0E7FF; }
-    .ccf-switch { position: relative; width: 36px; height: 20px; border-radius: 999px; background: #D1D5DB; transition: background .15s ease; flex-shrink: 0; }
-    .ccf-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s ease; }
+    .ccf-num { width: 80px; padding: 4px 6px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 6px; font-size: 13px; outline: none; }
+    .ccf-num:focus { border-color: rgb(var(--c-indigo-500)); box-shadow: 0 0 0 2px rgba(99, 102, 241, .15); }
+    .ccf-mark { font: inherit; font-size: 12px; font-weight: 600; color: rgb(var(--c-indigo-700)); background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+    .ccf-mark:hover { background: rgb(var(--c-indigo-100)); }
+    .ccf-switch { position: relative; width: 36px; height: 20px; border-radius: 999px; background: rgb(var(--c-gray-300)); transition: background .15s ease; flex-shrink: 0; }
+    .ccf-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: rgb(var(--c-white)); box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s ease; }
     .ccf-switch[data-on="true"] { background: #4F46E5; }
     .ccf-switch[data-on="true"]::after { transform: translateX(16px); }
 </style>
@@ -866,7 +866,7 @@ new #[Layout('layouts.app')] class extends Component
                 <p class="text-xs text-gray-500 mt-1">Start partway down the first page or stop partway down the last one.</p>
 
                 @if($pdfCropEnabled)
-                    <p class="text-xs mt-3" style="color: #4338CA; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 6px; padding: 6px 10px;">
+                    <p class="text-xs mt-3" style="color: rgb(var(--c-indigo-700)); background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); border-radius: 6px; padding: 6px 10px;">
                         Drag the handles on the preview's first and last pages, or type exact values below.
                     </p>
                     <div class="flex gap-4 mt-3">
@@ -983,7 +983,7 @@ new #[Layout('layouts.app')] class extends Component
             @endif
 
         @elseif($type === 'live')
-            <div class="mb-4 p-4 rounded-lg border" style="background: #F5F3FF; border-color: #DDD6FE;">
+            <div class="mb-4 p-4 rounded-lg border" style="background: rgb(var(--c-violet-50)); border-color: rgb(var(--c-violet-200));">
                 <div class="flex items-center gap-2 mb-3">
                     <span style="font-size: 1.1rem;">🔴</span>
                     <h3 class="text-base font-semibold text-gray-800" style="margin: 0;">Live Class Session</h3>
@@ -1009,7 +1009,7 @@ new #[Layout('layouts.app')] class extends Component
                     <p class="text-xs text-gray-500 mt-1">Leave empty if you will share the link another way — students still see the schedule.</p>
                 </div>
 
-                <div class="mt-4 pt-4" style="border-top: 1px solid #DDD6FE;">
+                <div class="mt-4 pt-4" style="border-top: 1px solid rgb(var(--c-violet-200));">
                     <label class="flex items-center cursor-pointer">
                         <input type="checkbox" wire:model.live="liveClassJoinEnabled" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" style="width: 18px; height: 18px; cursor: pointer;">
                         <span class="ml-2 text-sm font-semibold text-gray-800">Allow students to join</span>
@@ -1030,7 +1030,7 @@ new #[Layout('layouts.app')] class extends Component
                 @error('liveClassDescription') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
         @elseif($type === 'session')
-            <div class="mb-4 p-4 rounded-lg border" style="background: #FAF5FF; border-color: #DDD6FE;">
+            <div class="mb-4 p-4 rounded-lg border" style="background: rgb(var(--c-purple-50)); border-color: rgb(var(--c-violet-200));">
                 <div class="flex items-center gap-2 mb-1">
                     <span style="font-size: 1.1rem;">🧑‍🏫</span>
                     <h3 class="text-base font-semibold text-gray-800" style="margin: 0;">One-to-one Mentor Session</h3>
@@ -1052,7 +1052,7 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
                 </div>
 
-                <div class="mt-4 pt-4" style="border-top: 1px solid #DDD6FE;">
+                <div class="mt-4 pt-4" style="border-top: 1px solid rgb(var(--c-violet-200));">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Times students can book instantly <span class="font-normal text-gray-500">(optional)</span></label>
                     <p class="text-xs text-gray-500 mb-3">
                         Leave empty and students send you a request instead — you then offer them times to choose from. A time disappears once someone books it, and past times drop off when you save.
@@ -1075,7 +1075,7 @@ new #[Layout('layouts.app')] class extends Component
                     @endif
                 </div>
 
-                <div class="mt-4 pt-4" style="border-top: 1px solid #DDD6FE;">
+                <div class="mt-4 pt-4" style="border-top: 1px solid rgb(var(--c-violet-200));">
                     <label class="flex items-center cursor-pointer">
                         <input type="checkbox" wire:model.live="sessionBookingEnabled" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" style="width: 18px; height: 18px; cursor: pointer;">
                         <span class="ml-2 text-sm font-semibold text-gray-800">Students can book sessions here</span>
@@ -1177,11 +1177,11 @@ new #[Layout('layouts.app')] class extends Component
     <div class="flex items-center justify-between gap-3" style="flex-wrap: wrap;">
         <div>
             @if($isEditing)
-                <span class="ccf-status" wire:loading.flex wire:target="autosave, done, pdfStartPage, pdfEndPage, pdfStartPercentage, pdfEndPercentage, pdfCropEnabled, pdfFileId, videoFileId, imageFileId" style="color: #6B7280;">
+                <span class="ccf-status" wire:loading.flex wire:target="autosave, done, pdfStartPage, pdfEndPage, pdfStartPercentage, pdfEndPercentage, pdfCropEnabled, pdfFileId, videoFileId, imageFileId" style="color: rgb(var(--c-gray-500));">
                     <span class="ccf-status-dot"></span> Saving…
                 </span>
                 <span class="ccf-status" wire:loading.remove wire:target="autosave, done, pdfStartPage, pdfEndPage, pdfStartPercentage, pdfEndPercentage, pdfCropEnabled, pdfFileId, videoFileId, imageFileId"
-                      style="color: {{ $errors->any() ? '#B91C1C' : '#047857' }};">
+                      style="color: {{ $errors->any() ? 'rgb(var(--c-red-700))' : 'rgb(var(--c-emerald-700))' }};">
                     <span class="ccf-status-dot"></span>
                     @if($errors->any())
                         Not saved: fix the highlighted fields
@@ -1198,7 +1198,7 @@ new #[Layout('layouts.app')] class extends Component
             @if($isEditing)
                 <button type="button" wire:click="done" class="px-4 py-2 bg-indigo-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-indigo-700 cursor-pointer border-0">Done</button>
             @else
-                <button type="button" wire:click="cancel" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer" style="background: white;">Cancel</button>
+                <button type="button" wire:click="cancel" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer" style="background: rgb(var(--c-white));">Cancel</button>
                 <button type="button" wire:click="save" class="px-4 py-2 bg-indigo-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-indigo-700 cursor-pointer border-0">{{ $inline ? 'Add block' : 'Save Content' }}</button>
             @endif
         </div>
@@ -1213,23 +1213,23 @@ new #[Layout('layouts.app')] class extends Component
             Preview <span class="font-normal text-gray-500">(how this will appear to students)</span>
         </label>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; background: #F3F4F6; padding: 10px; border-radius: 8px; border: 1px solid #E5E7EB;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; background: rgb(var(--c-gray-100)); padding: 10px; border-radius: 8px; border: 1px solid rgb(var(--c-gray-200));">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <span id="pdf-form-page-count" style="font-size: 13px; color: #374151; font-weight: 500;">No PDF selected yet</span>
-                <span id="pdf-form-current-page" style="font-size: 12px; font-weight: 600; color: #111827; background: white; border: 1px solid #D1D5DB; border-radius: 999px; padding: 3px 10px; white-space: nowrap;">Page &ndash;</span>
+                <span id="pdf-form-page-count" style="font-size: 13px; color: rgb(var(--c-gray-700)); font-weight: 500;">No PDF selected yet</span>
+                <span id="pdf-form-current-page" style="font-size: 12px; font-weight: 600; color: rgb(var(--c-gray-900)); background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 999px; padding: 3px 10px; white-space: nowrap;">Page &ndash;</span>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
-                <button type="button" id="pdf-form-zoom-out" style="padding: 4px 10px; background: white; border: 1px solid #D1D5DB; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #374151;" aria-label="Zoom out">&minus;</button>
-                <span id="pdf-form-zoom-level" style="font-weight: bold; color: #111827; min-width: 44px; text-align: center; font-size: 12px;">100%</span>
-                <button type="button" id="pdf-form-zoom-in" style="padding: 4px 10px; background: white; border: 1px solid #D1D5DB; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #374151;" aria-label="Zoom in">+</button>
-                <button type="button" id="pdf-form-zoom-fit" style="padding: 4px 10px; background: white; border: 1px solid #D1D5DB; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: #374151;">Fit width</button>
+                <button type="button" id="pdf-form-zoom-out" style="padding: 4px 10px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: rgb(var(--c-gray-700));" aria-label="Zoom out">&minus;</button>
+                <span id="pdf-form-zoom-level" style="font-weight: bold; color: rgb(var(--c-gray-900)); min-width: 44px; text-align: center; font-size: 12px;">100%</span>
+                <button type="button" id="pdf-form-zoom-in" style="padding: 4px 10px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: rgb(var(--c-gray-700));" aria-label="Zoom in">+</button>
+                <button type="button" id="pdf-form-zoom-fit" style="padding: 4px 10px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; color: rgb(var(--c-gray-700));">Fit width</button>
             </div>
         </div>
 
-        <div id="pdf-form-preview-scroll" style="width: 100%; max-height: 65vh; overflow: auto; background: #F3F4F6; border-radius: 8px; border: 1px solid #E5E7EB; touch-action: pan-x pan-y;">
+        <div id="pdf-form-preview-scroll" style="width: 100%; max-height: 65vh; overflow: auto; background: rgb(var(--c-gray-100)); border-radius: 8px; border: 1px solid rgb(var(--c-gray-200)); touch-action: pan-x pan-y;">
             <div id="pdf-form-preview-sizer" style="width: max-content; margin: 0 auto;">
                 <div id="pdf-form-preview-container" style="display: flex; flex-direction: column; gap: 15px; align-items: center; padding: 15px;">
-                    <p style="color: #9CA3AF; font-weight: 500; font-size: 13px; text-align: center;">Select or upload a PDF above to preview it here.</p>
+                    <p style="color: rgb(var(--c-gray-400)); font-weight: 500; font-size: 13px; text-align: center;">Select or upload a PDF above to preview it here.</p>
                 </div>
             </div>
         </div>
@@ -1293,7 +1293,7 @@ new #[Layout('layouts.app')] class extends Component
         </label>
 
         <template x-if="!url">
-            <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 8px; color: #9CA3AF; font-size: 13px; font-weight: 500; text-align: center; padding: 16px;">
+            <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 8px; color: rgb(var(--c-gray-400)); font-size: 13px; font-weight: 500; text-align: center; padding: 16px;">
                 Choose a video or paste a link to preview it here.
             </div>
         </template>
@@ -1312,7 +1312,7 @@ new #[Layout('layouts.app')] class extends Component
                        x-on:timeupdate="ticked()"></video>
 
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
-                    <span style="font: 600 12px/1 monospace; color: #111827; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 999px; padding: 5px 10px;" x-text="clock(current)"></span>
+                    <span style="font: 600 12px/1 monospace; color: rgb(var(--c-gray-900)); background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 999px; padding: 5px 10px;" x-text="clock(current)"></span>
                     <button type="button" data-no-autosave x-on:click="mark('start')" class="ccf-mark">Set start here</button>
                     <button type="button" data-no-autosave x-on:click="mark('end')" class="ccf-mark">Set end here</button>
                     <button type="button" data-no-autosave x-on:click="toStart(); $refs.video.play()" class="ccf-mark">Play from start</button>
@@ -1320,8 +1320,8 @@ new #[Layout('layouts.app')] class extends Component
             </div>
         </template>
 
-        <p x-show="url && !problem" style="margin: 10px 0 0; font-size: 12px; color: #4B5563;" x-text="range"></p>
-        <p x-show="problem" x-cloak style="margin: 10px 0 0; font-size: 12px; color: #B91C1C;" x-text="problem"></p>
+        <p x-show="url && !problem" style="margin: 10px 0 0; font-size: 12px; color: rgb(var(--c-gray-600));" x-text="range"></p>
+        <p x-show="problem" x-cloak style="margin: 10px 0 0; font-size: 12px; color: rgb(var(--c-red-700));" x-text="problem"></p>
     </div>
     </div>
 </div>
@@ -1335,7 +1335,7 @@ new #[Layout('layouts.app')] class extends Component
         const zoomOutBtn = document.getElementById('pdf-form-zoom-out');
         const zoomFitBtn = document.getElementById('pdf-form-zoom-fit');
 
-        const PLACEHOLDER = '<p style="color: #9CA3AF; font-weight: 500; font-size: 13px; text-align: center;">Select or upload a PDF above to preview it here.</p>';
+        const PLACEHOLDER = '<p style="color: rgb(var(--c-gray-400)); font-weight: 500; font-size: 13px; text-align: center;">Select or upload a PDF above to preview it here.</p>';
 
         let viewer = null;
         let loadedPdf = null;
@@ -1457,7 +1457,7 @@ new #[Layout('layouts.app')] class extends Component
             currentUrl = requestedUrl;
             loadedPdf = null;
             pageCountLabel.textContent = 'Loading page count…';
-            pdfViewer().message('<p style="color: #6B7280; font-weight: 500; font-size: 13px;">Loading preview…</p>');
+            pdfViewer().message('<p style="color: rgb(var(--c-gray-500)); font-weight: 500; font-size: 13px;">Loading preview…</p>');
 
             fetchPdfWithRetry(requestedUrl, 3).then(function(pdf) {
                 if (requestedUrl !== currentUrl) return;
@@ -1469,7 +1469,7 @@ new #[Layout('layouts.app')] class extends Component
             }).catch(function(err) {
                 if (requestedUrl !== currentUrl) return;
                 pageCountLabel.textContent = 'Unable to load PDF preview.';
-                pdfViewer().message('<p style="color: #DC2626; font-size: 13px;">Failed to load PDF preview.</p>');
+                pdfViewer().message('<p style="color: rgb(var(--c-red-600)); font-size: 13px;">Failed to load PDF preview.</p>');
                 console.error(err);
             });
         }

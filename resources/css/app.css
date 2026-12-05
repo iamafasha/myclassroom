@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* @tailwindcss/forms paints fields with a literal white; use the themed surface instead
+   (same specificity, declared later, so utilities and inline styles still win). */
+@layer base {
+    [type='text'], input:where(:not([type])), [type='email'], [type='url'], [type='password'],
+    [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='search'],
+    [type='tel'], [type='time'], [type='week'], [multiple], textarea, select,
+    [type='checkbox'], [type='radio'] {
+        background-color: rgb(var(--c-white));
+    }
+}

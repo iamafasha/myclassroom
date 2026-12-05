@@ -32,52 +32,52 @@
         align-items: center;
         gap: 12px;
         padding: 8px 10px;
-        background: #fff;
-        border: 1px solid #D1D5DB;
+        background: rgb(var(--c-white));
+        border: 1px solid rgb(var(--c-gray-300));
         border-radius: 10px;
         cursor: pointer;
         text-align: left;
         font: inherit;
-        color: #111827;
+        color: rgb(var(--c-gray-900));
         transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
     }
-    .fp-trigger:hover { border-color: #A5B4FC; background: #FCFCFF; }
+    .fp-trigger:hover { border-color: rgb(var(--c-indigo-300)); background: rgb(var(--c-gray-50)); }
     .fp-trigger[aria-expanded="true"] {
-        border-color: #6366F1;
+        border-color: rgb(var(--c-indigo-500));
         box-shadow: 0 0 0 3px rgba(99, 102, 241, .15);
     }
     .fp-root[data-dragging="true"] .fp-trigger {
-        border-color: #6366F1;
+        border-color: rgb(var(--c-indigo-500));
         border-style: dashed;
-        background: #EEF2FF;
+        background: rgb(var(--c-indigo-50));
     }
     .fp-thumb {
         width: 38px; height: 38px;
         flex-shrink: 0;
         border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
-        background: #EEF2FF; color: #4F46E5;
+        background: rgb(var(--c-indigo-50)); color: rgb(var(--c-indigo-600));
         overflow: hidden;
     }
     .fp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .fp-thumb--muted { background: #F3F4F6; color: #9CA3AF; }
+    .fp-thumb--muted { background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-400)); }
     .fp-name {
-        font-size: 14px; font-weight: 500; color: #111827;
+        font-size: 14px; font-weight: 500; color: rgb(var(--c-gray-900));
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .fp-meta { font-size: 12px; color: #6B7280; margin-top: 1px; }
+    .fp-meta { font-size: 12px; color: rgb(var(--c-gray-500)); margin-top: 1px; }
     .fp-clear {
         border: 0; background: transparent; padding: 4px; margin: 0;
-        border-radius: 6px; cursor: pointer; color: #9CA3AF;
+        border-radius: 6px; cursor: pointer; color: rgb(var(--c-gray-400));
         display: flex; align-items: center;
     }
-    .fp-clear:hover { background: #F3F4F6; color: #374151; }
+    .fp-clear:hover { background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-700)); }
     .fp-panel {
         position: absolute; left: 0; right: 0; z-index: 40;
-        background: #fff;
-        border: 1px solid #E5E7EB;
+        background: rgb(var(--c-white));
+        border: 1px solid rgb(var(--c-gray-200));
         border-radius: 12px;
-        box-shadow: 0 12px 32px -8px rgba(17, 24, 39, .22), 0 4px 10px -4px rgba(17, 24, 39, .1);
+        box-shadow: 0 12px 32px -8px rgba(17, 24, 39, .22), 0 4px 10px -4px rgb(var(--c-gray-900) / .1);
         overflow: hidden;
         display: grid;
         grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -86,25 +86,25 @@
     .fp-col-browse { min-width: 0; display: flex; flex-direction: column; }
     .fp-col-upload {
         min-width: 0; display: flex; flex-direction: column; gap: 10px;
-        padding: 12px; background: #FAFAFB; border-left: 1px solid #F3F4F6;
+        padding: 12px; background: rgb(var(--c-gray-50)); border-left: 1px solid rgb(var(--c-gray-100));
     }
     .fp-col-title {
         font-size: 11px; font-weight: 700; letter-spacing: .04em;
-        text-transform: uppercase; color: #9CA3AF;
+        text-transform: uppercase; color: rgb(var(--c-gray-400));
     }
     @media (max-width: 560px) {
         .fp-panel { grid-template-columns: minmax(0, 1fr); }
-        .fp-col-upload { border-left: 0; border-top: 1px solid #F3F4F6; }
+        .fp-col-upload { border-left: 0; border-top: 1px solid rgb(var(--c-gray-100)); }
     }
     .fp-search-row {
         display: flex; align-items: center; gap: 8px;
         padding: 10px 12px;
-        border-bottom: 1px solid #F3F4F6;
-        color: #9CA3AF;
+        border-bottom: 1px solid rgb(var(--c-gray-100));
+        color: rgb(var(--c-gray-400));
     }
     .fp-search-row input {
         flex: 1; border: 0; outline: none; font: inherit; font-size: 14px;
-        color: #111827; background: transparent; padding: 0;
+        color: rgb(var(--c-gray-900)); background: transparent; padding: 0;
     }
     .fp-list { flex: 1; max-height: 252px; overflow-y: auto; padding: 6px; }
     .fp-option {
@@ -113,46 +113,46 @@
         padding: 8px; border: 0; background: transparent;
         border-radius: 8px; cursor: pointer; text-align: left; font: inherit;
     }
-    .fp-option[data-active="true"] { background: #EEF2FF; }
-    .fp-option[data-selected="true"] .fp-name { color: #4338CA; }
+    .fp-option[data-active="true"] { background: rgb(var(--c-indigo-50)); }
+    .fp-option[data-selected="true"] .fp-name { color: rgb(var(--c-indigo-700)); }
     .fp-footer {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 8px 10px; border-top: 1px solid #F3F4F6;
-        background: #FAFAFB; font-size: 12px; color: #6B7280;
+        padding: 8px 10px; border-top: 1px solid rgb(var(--c-gray-100));
+        background: rgb(var(--c-gray-50)); font-size: 12px; color: rgb(var(--c-gray-500));
     }
     .fp-upload-btn {
         display: inline-flex; align-items: center; gap: 6px;
-        border: 1px solid #C7D2FE; background: #EEF2FF; color: #4338CA;
+        border: 1px solid rgb(var(--c-indigo-200)); background: rgb(var(--c-indigo-50)); color: rgb(var(--c-indigo-700));
         font: inherit; font-size: 12px; font-weight: 600;
         padding: 5px 10px; border-radius: 7px; cursor: pointer;
     }
-    .fp-upload-btn:hover { background: #E0E7FF; }
+    .fp-upload-btn:hover { background: rgb(var(--c-indigo-100)); }
     .fp-upload-btn:disabled { opacity: .6; cursor: default; }
-    .fp-link { color: #4F46E5; font-weight: 600; text-decoration: none; }
+    .fp-link { color: rgb(var(--c-indigo-600)); font-weight: 600; text-decoration: none; }
     .fp-link:hover { text-decoration: underline; }
-    .fp-empty { padding: 18px 16px; text-align: center; color: #6B7280; font-size: 13px; }
+    .fp-empty { padding: 18px 16px; text-align: center; color: rgb(var(--c-gray-500)); font-size: 13px; }
     .fp-dropzone {
         flex: 1; padding: 16px 12px; text-align: center;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-        border: 1.5px dashed #C7D2FE; border-radius: 10px; background: #fff;
-        color: #6B7280; font-size: 12px; cursor: pointer;
+        border: 1.5px dashed rgb(var(--c-indigo-200)); border-radius: 10px; background: rgb(var(--c-white));
+        color: rgb(var(--c-gray-500)); font-size: 12px; cursor: pointer;
         transition: border-color .15s ease, background .15s ease;
     }
-    .fp-dropzone:hover { border-color: #6366F1; background: #F5F3FF; }
-    .fp-root[data-dragging="true"] .fp-dropzone { border-color: #4F46E5; background: #EEF2FF; }
+    .fp-dropzone:hover { border-color: rgb(var(--c-indigo-500)); background: rgb(var(--c-violet-50)); }
+    .fp-root[data-dragging="true"] .fp-dropzone { border-color: rgb(var(--c-indigo-600)); background: rgb(var(--c-indigo-50)); }
     .fp-progress {
         display: flex; align-items: center; gap: 8px;
-        font-size: 12px; color: #4338CA;
+        font-size: 12px; color: rgb(var(--c-indigo-700));
     }
-    .fp-progress-track { flex: 1; height: 6px; border-radius: 999px; background: #E5E7EB; overflow: hidden; }
+    .fp-progress-track { flex: 1; height: 6px; border-radius: 999px; background: rgb(var(--c-gray-200)); overflow: hidden; }
     .fp-progress-bar { height: 100%; background: #4F46E5; border-radius: 999px; transition: width .15s ease; }
     .fp-error {
-        padding: 6px 8px; background: #FEF2F2; color: #B91C1C;
+        padding: 6px 8px; background: rgb(var(--c-red-50)); color: rgb(var(--c-red-700));
         font-size: 12px; border-radius: 6px;
     }
     .fp-kbd {
-        font-size: 10px; font-weight: 600; color: #6B7280;
-        background: #fff; border: 1px solid #E5E7EB; border-bottom-width: 2px;
+        font-size: 10px; font-weight: 600; color: rgb(var(--c-gray-500));
+        background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); border-bottom-width: 2px;
         border-radius: 4px; padding: 1px 5px;
     }
 </style>
@@ -316,7 +316,7 @@
 
         <span style="flex: 1; min-width: 0;">
             <span class="fp-name" style="display: block;"
-                  :style="current ? '' : 'color: #6B7280; font-weight: 400;'"
+                  :style="current ? '' : 'color: rgb(var(--c-gray-500)); font-weight: 400;'"
                   x-text="dragging ? 'Drop to upload' : (current ? current.name : 'Choose a file')"></span>
             <span class="fp-meta" style="display: block;"
                   x-text="current
@@ -330,8 +330,8 @@
                 <path d="M5 5l10 10M15 5L5 15"/>
             </svg>
         </span>
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#9CA3AF" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transition: transform .15s ease;"
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" style="stroke: rgb(var(--c-gray-400)); flex-shrink: 0; transition: transform .15s ease;"
              :style="open ? 'transform: rotate(180deg);' : ''">
             <path d="M5 7.5L10 12.5L15 7.5"/>
         </svg>
@@ -386,7 +386,7 @@
                               x-text="[file.size, file.uploaded].filter(Boolean).join(' · ')"></span>
                     </span>
                     <svg x-show="String(file.id) === String(selected)" width="16" height="16" viewBox="0 0 20 20"
-                         fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                         fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: rgb(var(--c-indigo-600));">
                         <path d="M4.5 10.5L8 14L15.5 6.5"/>
                     </svg>
                 </button>
@@ -412,12 +412,12 @@
             <span class="fp-col-title">Upload new</span>
 
             <div class="fp-dropzone" x-on:click="browse()">
-                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke: rgb(var(--c-indigo-500));">
                     <path d="M10 13.5V4M6.5 7.5L10 4l3.5 3.5M3.5 14v1.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V14"/>
                 </svg>
-                <span style="font-weight: 600; color: #4338CA;" x-text="dragging ? 'Drop it here' : 'Drag &amp; drop a file'"></span>
-                <span>or <span style="color: #4F46E5; font-weight: 600;">browse your computer</span></span>
-                <span style="color: #9CA3AF;">{{ strtoupper($extensionLabel) }} · up to 20&nbsp;MB</span>
+                <span style="font-weight: 600; color: rgb(var(--c-indigo-700));" x-text="dragging ? 'Drop it here' : 'Drag &amp; drop a file'"></span>
+                <span>or <span style="color: rgb(var(--c-indigo-600)); font-weight: 600;">browse your computer</span></span>
+                <span style="color: rgb(var(--c-gray-400));">{{ strtoupper($extensionLabel) }} · up to 20&nbsp;MB</span>
             </div>
 
             <div x-show="uploading" x-cloak class="fp-progress">
@@ -435,7 +435,7 @@
                 <span x-text="uploading ? 'Uploading…' : 'Choose a file'"></span>
             </button>
 
-            <p style="margin: 0; font-size: 11px; color: #9CA3AF; line-height: 1.4;">
+            <p style="margin: 0; font-size: 11px; color: rgb(var(--c-gray-400)); line-height: 1.4;">
                 Uploaded files are saved to your File Manager and selected here straight away.
             </p>
         </div>

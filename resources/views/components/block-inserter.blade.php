@@ -14,53 +14,53 @@
     .bi-between { position: relative; height: 30px; margin: 6px 0; }
     .bi-between-line {
         position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
-        background: #C7D2FE; opacity: 0; transition: opacity .15s ease;
+        background: rgb(var(--c-indigo-200)); opacity: 0; transition: opacity .15s ease;
     }
     .bi-between:hover .bi-between-line, .bi-between:focus-within .bi-between-line,
     .bi-between[data-open="true"] .bi-between-line, .bi-root[data-dragging="true"] .bi-between-line { opacity: 1; }
     .bi-plus {
         position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-        width: 26px; height: 26px; border-radius: 999px; border: 1px solid #C7D2FE;
-        background: #fff; color: #4F46E5; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        width: 26px; height: 26px; border-radius: 999px; border: 1px solid rgb(var(--c-indigo-200));
+        background: rgb(var(--c-white)); color: rgb(var(--c-indigo-600)); cursor: pointer; display: flex; align-items: center; justify-content: center;
         opacity: 0; transition: opacity .15s ease, background .15s ease;
         font-size: 16px; line-height: 1; padding: 0;
     }
     .bi-between:hover .bi-plus, .bi-plus:focus-visible, .bi-root[data-dragging="true"] .bi-plus { opacity: 1; }
-    .bi-plus:hover { background: #EEF2FF; }
+    .bi-plus:hover { background: rgb(var(--c-indigo-50)); }
 
     .bi-panel {
-        border: 1.5px dashed #C7D2FE; border-radius: 10px; background: #FAFAFF;
+        border: 1.5px dashed rgb(var(--c-indigo-200)); border-radius: 10px; background: rgb(var(--c-gray-50));
         padding: 12px; display: flex; flex-direction: column; gap: 10px;
         transition: border-color .15s ease, background .15s ease;
     }
-    .bi-root[data-dragging="true"] .bi-panel { border-color: #4F46E5; background: #EEF2FF; }
+    .bi-root[data-dragging="true"] .bi-panel { border-color: rgb(var(--c-indigo-600)); background: rgb(var(--c-indigo-50)); }
     .bi-row { display: flex; gap: 8px; align-items: flex-start; }
     .bi-input {
         flex: 1; min-width: 0; resize: none; font: inherit; font-size: 14px; line-height: 1.4;
-        border: 1px solid #D1D5DB; border-radius: 8px; padding: 8px 10px; background: #fff; outline: none;
+        border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; padding: 8px 10px; background: rgb(var(--c-white)); outline: none;
         max-height: 200px;
     }
-    .bi-input:focus { border-color: #6366F1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .15); }
+    .bi-input:focus { border-color: rgb(var(--c-indigo-500)); box-shadow: 0 0 0 3px rgba(99, 102, 241, .15); }
     .bi-btn {
         display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-        border: 1px solid #D1D5DB; background: #fff; color: #374151;
+        border: 1px solid rgb(var(--c-gray-300)); background: rgb(var(--c-white)); color: rgb(var(--c-gray-700));
         font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 8px; cursor: pointer;
     }
-    .bi-btn:hover { background: #F9FAFB; }
+    .bi-btn:hover { background: rgb(var(--c-gray-50)); }
     .bi-btn:disabled { opacity: .6; cursor: default; }
-    .bi-btn--primary { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+    .bi-btn--primary { background: #4F46E5; border-color: rgb(var(--c-indigo-600)); color: #fff; }
     .bi-btn--primary:hover { background: #4338CA; }
-    .bi-hint { font-size: 12px; color: #6B7280; }
+    .bi-hint { font-size: 12px; color: rgb(var(--c-gray-500)); }
     .bi-types { display: flex; flex-wrap: wrap; gap: 6px; }
     .bi-type {
-        border: 1px solid #E5E7EB; background: #fff; color: #374151; border-radius: 999px;
+        border: 1px solid rgb(var(--c-gray-200)); background: rgb(var(--c-white)); color: rgb(var(--c-gray-700)); border-radius: 999px;
         font: inherit; font-size: 12px; font-weight: 500; padding: 4px 10px; cursor: pointer;
     }
-    .bi-type:hover { border-color: #A5B4FC; color: #4338CA; }
-    .bi-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4338CA; }
-    .bi-track { flex: 1; height: 6px; border-radius: 999px; background: #E5E7EB; overflow: hidden; }
+    .bi-type:hover { border-color: rgb(var(--c-indigo-300)); color: rgb(var(--c-indigo-700)); }
+    .bi-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgb(var(--c-indigo-700)); }
+    .bi-track { flex: 1; height: 6px; border-radius: 999px; background: rgb(var(--c-gray-200)); overflow: hidden; }
     .bi-bar { height: 100%; background: #4F46E5; transition: width .15s ease; }
-    .bi-error { font-size: 12px; color: #B91C1C; background: #FEF2F2; border-radius: 6px; padding: 6px 8px; }
+    .bi-error { font-size: 12px; color: rgb(var(--c-red-700)); background: rgb(var(--c-red-50)); border-radius: 6px; padding: 6px 8px; }
     /* Between-block inserters are a desktop affordance; phones use the bar under the blocks. */
     @media (max-width: 820px) {
         .bi-between { display: none; }

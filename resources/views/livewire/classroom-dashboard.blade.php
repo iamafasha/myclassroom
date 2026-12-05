@@ -568,14 +568,14 @@ new #[Layout('layouts.app')] class extends Component
         .class-switcher-btn {
             width: 100%;
             display: flex; align-items: center; gap: 8px;
-            background: #ffffff;
+            background: rgb(var(--c-white));
             border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 8px 10px;
-            font-size: 12.5px; font-weight: 600; color: #374151;
+            font-size: 12.5px; font-weight: 600; color: rgb(var(--c-gray-700));
             cursor: pointer; text-align: left;
         }
-        .class-switcher-btn:hover { border-color: #BFDBFE; }
+        .class-switcher-btn:hover { border-color: rgb(var(--c-blue-200)); }
         .class-switcher-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         /* Class picker shown to people in several classes before any course */
@@ -583,16 +583,16 @@ new #[Layout('layouts.app')] class extends Component
         .class-pick-card {
             display: block;
             text-decoration: none;
-            background: #ffffff;
+            background: rgb(var(--c-white));
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 16px 18px;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .class-pick-card:hover { border-color: #93C5FD; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }
-        .class-pick-role { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #2563EB; }
-        .class-pick-title { font-size: 16px; font-weight: 700; color: #111827; margin-top: 4px; }
-        .class-pick-meta { font-size: 12.5px; color: #6B7280; margin-top: 2px; }
+        .class-pick-card:hover { border-color: rgb(var(--c-blue-300)); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }
+        .class-pick-role { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: rgb(var(--c-blue-600)); }
+        .class-pick-title { font-size: 16px; font-weight: 700; color: rgb(var(--c-gray-900)); margin-top: 4px; }
+        .class-pick-meta { font-size: 12.5px; color: rgb(var(--c-gray-500)); margin-top: 2px; }
         .dash-backdrop { display: none; }
 
         @media (max-width: 820px) {
@@ -609,7 +609,7 @@ new #[Layout('layouts.app')] class extends Component
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                background: #111827;
+                background: rgb(var(--s-gray-900));
                 color: #fff;
                 border: none;
                 border-radius: 8px;
@@ -669,7 +669,7 @@ new #[Layout('layouts.app')] class extends Component
         @if($this->classrooms->count() > 1 || ($this->classrooms->isNotEmpty() && $this->firstOwnCourse))
             <div class="class-switcher" x-data="{ open: false }" @click.outside="open = false" style="position: relative; margin-bottom: 10px;">
                 <button type="button" @click="open = !open" class="class-switcher-btn">
-                    <svg width="15" height="15" fill="none" stroke="#6B7280" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                    <svg width="15" height="15" fill="none" stroke-width="2" viewBox="0 0 24 24" style="stroke: rgb(var(--c-gray-500)); flex-shrink: 0;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422A12.083 12.083 0 0112 20.055a12.083 12.083 0 01-6.16-9.477L12 14z" />
                     </svg>
                     <span class="class-switcher-value">
@@ -681,7 +681,7 @@ new #[Layout('layouts.app')] class extends Component
                             Your own courses
                         @endif
                     </span>
-                    <svg width="14" height="14" fill="none" stroke="#6B7280" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0; transition: transform 0.2s;" :style="open ? 'transform: rotate(180deg);' : ''">
+                    <svg width="14" height="14" fill="none" stroke-width="2" viewBox="0 0 24 24" style="stroke: rgb(var(--c-gray-500)); flex-shrink: 0; transition: transform 0.2s;" :style="open ? 'transform: rotate(180deg);' : ''">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
@@ -691,7 +691,7 @@ new #[Layout('layouts.app')] class extends Component
                         <a href="{{ route('dashboard', ['class' => $classroom->id]) }}" wire:navigate style="display: block; text-decoration: none;"
                            class="custom-select-option {{ $classroomId === $classroom->id ? 'selected' : '' }}">
                             {{ $classroom->title }}
-                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #6B7280;">
+                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">
                                 {{ $classroom->isAdministeredBy(auth()->user()) ? 'You teach' : 'Attending' }} · {{ $classroom->courses_count }} {{ \Illuminate\Support\Str::plural('course', $classroom->courses_count) }}
                             </span>
                         </a>
@@ -700,7 +700,7 @@ new #[Layout('layouts.app')] class extends Component
                         <a href="{{ route('course.show', $this->firstOwnCourse->id) }}" wire:navigate style="display: block; text-decoration: none;"
                            class="custom-select-option {{ ! $classroomId && ! $this->needsClassPick ? 'selected' : '' }}">
                             Your own courses
-                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #6B7280;">Not in any class</span>
+                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">Not in any class</span>
                         </a>
                     @endif
                 </div>
@@ -715,12 +715,12 @@ new #[Layout('layouts.app')] class extends Component
                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $this->currentCourse ? $this->currentCourse->title : 'Select a course' }}</span>
                     {{-- The class this course is taught in, when it belongs to one. --}}
                     @if($this->currentCourse?->classLabel())
-                        <span style="font-size: 11px; font-weight: 500; color: #6B7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <span style="font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             in {{ $this->currentCourse->classLabel() }}
                         </span>
                     @endif
                 </span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#6B7280" style="flex-shrink: 0;" :style="open ? 'transform: rotate(180deg); transition: transform 0.2s;' : 'transition: transform 0.2s;'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" style="stroke: rgb(var(--c-gray-500)); flex-shrink: 0;" :style="open ? 'transform: rotate(180deg); transition: transform 0.2s;' : 'transition: transform 0.2s;'">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </div>
@@ -732,19 +732,19 @@ new #[Layout('layouts.app')] class extends Component
                          class="custom-select-option {{ $selectedCourseId == $course->id ? 'selected' : '' }}">
                         {{ $course->title }}
                         @if($course->classLabel())
-                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #6B7280;">
+                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">
                                 in {{ $course->classLabel() }}
                             </span>
                         @endif
                     </a>
                 @endforeach
                 @if($this->courses->isEmpty())
-                    <div class="custom-select-option" style="cursor: default; color: #6B7280;">No courses available</div>
+                    <div class="custom-select-option" style="cursor: default; color: rgb(var(--c-gray-500));">No courses available</div>
                 @endif
             </div>
 
             @if($this->currentCourse && $this->canManageCourse)
-                <button type="button" wire:click="editCourse" title="Edit Course" class="dash-manage" style="background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 6px; padding: 8px; cursor: pointer; color: #4B5563; display: flex; align-items: center; justify-content: center;">
+                <button type="button" wire:click="editCourse" title="Edit Course" class="dash-manage" style="background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 6px; padding: 8px; cursor: pointer; color: rgb(var(--c-gray-600)); display: flex; align-items: center; justify-content: center;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
@@ -763,7 +763,7 @@ new #[Layout('layouts.app')] class extends Component
                      @dragenter.prevent="isOver = true"
                      @dragleave.prevent="isOver = false"
                      @drop.prevent="isOver = false; const cId = event.dataTransfer.getData('contentId'); if(cId) { $wire.moveContentToModule(cId, {{ $module->id }}); }"
-                     :style="isOver ? 'border: 2px dashed #4F46E5; background-color: #EEF2FF;' : ''"
+                     :style="isOver ? 'border: 2px dashed rgb(var(--c-indigo-600)); background-color: rgb(var(--c-indigo-50));' : ''"
                      @endif
                      class="module-card design group {{ $selectedModuleId == $module->id ? 'active' : '' }}" 
                      style="position: relative; cursor: pointer; user-select: none; transition: all 0.2s;">
@@ -828,7 +828,7 @@ new #[Layout('layouts.app')] class extends Component
 
             @if($selectedCourseId && $this->canManageCourse)
             <div class="mt-4 p-2 w-full flex justify-center no-print dash-manage">
-                <button wire:click="$set('showCreateModuleModal', true)" class="w-full bg-blue-100 text-blue-600 border border-blue-200 rounded p-2 hover:bg-blue-200 transition-colors cursor-pointer" style="font-weight: 500; border: 1px dashed #3b82f6; background: transparent; color: #3b82f6; width: 100%; border-radius: 6px; padding: 8px;">+ Add Module</button>
+                <button wire:click="$set('showCreateModuleModal', true)" class="w-full bg-blue-100 text-blue-600 border border-blue-200 rounded p-2 hover:bg-blue-200 transition-colors cursor-pointer" style="font-weight: 500; border: 1px dashed rgb(var(--c-blue-500)); background: transparent; color: rgb(var(--c-blue-500)); width: 100%; border-radius: 6px; padding: 8px;">+ Add Module</button>
             </div>
             @endif
 
@@ -859,15 +859,15 @@ new #[Layout('layouts.app')] class extends Component
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div x-show="open" @click.outside="open = false" x-transition style="display: none; position: absolute; right: 0; margin-top: 0.5rem; width: 12rem; background-color: white; border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); border: 1px solid #E5E7EB; z-index: 50;">
-                            <button type="button" wire:click="addContent('note')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">Text Note</button>
-                            <button type="button" wire:click="addContent('pdf')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">PDF Document</button>
-                            <button type="button" wire:click="addContent('image')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">Image Content</button>
-                            <button type="button" wire:click="addContent('video')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">Video Content</button>
-                            <button type="button" wire:click="addContent('link')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">External Link</button>
-                            <button type="button" wire:click="addContent('quiz')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">Interactive Quiz</button>
-                            <button type="button" wire:click="addContent('live')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; border-bottom: 1px solid #F3F4F6; cursor: pointer;">Live Class</button>
-                            <button type="button" wire:click="addContent('session')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: #374151; background: none; border: none; cursor: pointer;">Mentor Session</button>
+                        <div x-show="open" @click.outside="open = false" x-transition style="display: none; position: absolute; right: 0; margin-top: 0.5rem; width: 12rem; background-color: rgb(var(--c-white)); border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); border: 1px solid rgb(var(--c-gray-200)); z-index: 50;">
+                            <button type="button" wire:click="addContent('note')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">Text Note</button>
+                            <button type="button" wire:click="addContent('pdf')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">PDF Document</button>
+                            <button type="button" wire:click="addContent('image')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">Image Content</button>
+                            <button type="button" wire:click="addContent('video')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">Video Content</button>
+                            <button type="button" wire:click="addContent('link')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">External Link</button>
+                            <button type="button" wire:click="addContent('quiz')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">Interactive Quiz</button>
+                            <button type="button" wire:click="addContent('live')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; border-bottom: 1px solid rgb(var(--c-gray-100)); cursor: pointer;">Live Class</button>
+                            <button type="button" wire:click="addContent('session')" @click="open = false" style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; font-size: 0.875rem; color: rgb(var(--c-gray-700)); background: none; border: none; cursor: pointer;">Mentor Session</button>
                         </div>
                     </div>
                 @elseif(!$this->canManageCourse && $this->currentCourse->created_by)
@@ -918,7 +918,7 @@ new #[Layout('layouts.app')] class extends Component
                      style="width:100%; cursor: {{ $this->canManageCourse ? 'grab' : 'default' }}; display: flex; align-items: center; gap: 10px;">
                     
                     @if($this->canManageCourse)
-                    <div style="cursor: grab; color: #9CA3AF; display: flex; align-items: center; padding-right: 4px;" title="Drag to move to another module">
+                    <div style="cursor: grab; color: rgb(var(--c-gray-400)); display: flex; align-items: center; padding-right: 4px;" title="Drag to move to another module">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16" />
                         </svg>
@@ -927,12 +927,12 @@ new #[Layout('layouts.app')] class extends Component
 
                     {{-- Position of this content within the module; hover shows position and module total. --}}
                     <div title="Content {{ $loop->iteration }} of {{ $loop->count }} in this module"
-                         style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 9999px; background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;">
+                         style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 9999px; background: rgb(var(--c-indigo-50)); color: rgb(var(--c-indigo-700)); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;">
                         {{ $loop->iteration }}
                     </div>
 
                     <div class="content-info" style="flex: 1;">
-                        <div class="content-name" style="{{ $moduleContent->isCompletedFor(auth()->user()) ? 'text-decoration: line-through; color: #6B7280;' : '' }}">
+                        <div class="content-name" style="{{ $moduleContent->isCompletedFor(auth()->user()) ? 'text-decoration: line-through; color: rgb(var(--c-gray-500));' : '' }}">
                             {{ $moduleContent->label ?? 'Unnamed Content' }}
                         </div>
                         <div class="content-details" style="margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -964,9 +964,9 @@ new #[Layout('layouts.app')] class extends Component
                                 @php $liveStatus = $liveClass->status(); @endphp
                                 <span title="{{ $liveClass->starts_at->format('D, j M Y H:i') }}"
                                       style="font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
-                                             @if($liveStatus === 'live') color: #B91C1C; background: #FEE2E2; border: 1px solid #FCA5A5;
-                                             @elseif($liveStatus === 'ended') color: #4B5563; background: #F3F4F6; border: 1px solid #E5E7EB;
-                                             @else color: #6D28D9; background: #EDE9FE; border: 1px solid #DDD6FE; @endif">
+                                             @if($liveStatus === 'live') color: rgb(var(--c-red-700)); background: rgb(var(--c-red-100)); border: 1px solid rgb(var(--c-red-300));
+                                             @elseif($liveStatus === 'ended') color: rgb(var(--c-gray-600)); background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200));
+                                             @else color: rgb(var(--c-violet-700)); background: rgb(var(--c-violet-100)); border: 1px solid rgb(var(--c-violet-200)); @endif">
                                     @if($liveStatus === 'live')
                                         <span style="width: 7px; height: 7px; border-radius: 9999px; background: #DC2626; display: inline-block;"></span>
                                         Live now
@@ -979,13 +979,13 @@ new #[Layout('layouts.app')] class extends Component
                             @endif
 
                             @if($exerciseContents->isNotEmpty())
-                                <span style="font-size: 0.75rem; color: #D97706; background: #FEF3C7; border: 1px solid #FCD34D; padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="font-size: 0.75rem; color: rgb(var(--c-amber-600)); background: rgb(var(--c-amber-100)); border: 1px solid rgb(var(--c-amber-300)); padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                     📝 Exercise
                                 </span>
                             @endif
 
                             @if($moduleContent->quizScoreFor(auth()->user()))
-                                <span style="font-size: 0.75rem; color: #92400E; background: #FDE68A; border: 1px solid #F59E0B; padding: 2px 8px; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center;">
+                                <span style="font-size: 0.75rem; color: rgb(var(--c-amber-800)); background: rgb(var(--c-amber-200)); border: 1px solid rgb(var(--c-amber-500)); padding: 2px 8px; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center;">
                                     Score: {{ $moduleContent->quizScoreFor(auth()->user()) }}
                                 </span>
                             @endif
@@ -995,14 +995,14 @@ new #[Layout('layouts.app')] class extends Component
                                     $exerciseAnswer = $exerciseContent->pivot->exerciseAnswerFor(auth()->user());
                                 @endphp
                                 @if($exerciseAnswer && $exerciseAnswer->score)
-                                    <span style="font-size: 0.75rem; color: #92400E; background: #FDE68A; border: 1px solid #F59E0B; padding: 2px 8px; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center;">
+                                    <span style="font-size: 0.75rem; color: rgb(var(--c-amber-800)); background: rgb(var(--c-amber-200)); border: 1px solid rgb(var(--c-amber-500)); padding: 2px 8px; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center;">
                                         Score: {{ $exerciseAnswer->score }}
                                     </span>
                                 @endif
                             @endforeach
                             
                             @if($moduleContent->isCompletedFor(auth()->user()))
-                                <span style="font-size: 0.75rem; color: #059669; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="font-size: 0.75rem; color: rgb(var(--c-emerald-600)); background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                     </svg>
@@ -1014,23 +1014,23 @@ new #[Layout('layouts.app')] class extends Component
                     <div class="action-area" style="display: flex; gap: 6px; align-items: center;">
                             @if($this->canManageCourse)
                             <div class="opacity-0 group-hover:opacity-100 transition-opacity" style="display: flex; gap: 4px;">
-                                <button wire:click.stop="editContentDate({{ $moduleContent->id }})" style="background: #EEF2FF; color: #4338CA; border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Set start date">
+                                <button wire:click.stop="editContentDate({{ $moduleContent->id }})" style="background: rgb(var(--c-indigo-50)); color: rgb(var(--c-indigo-700)); border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Set start date">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
                                 </button>
-                                <button wire:click.stop="moveContentUp({{ $moduleContent->id }})" style="background: #F3F4F6; color: #4B5563; border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Move Content Up">
+                                <button wire:click.stop="moveContentUp({{ $moduleContent->id }})" style="background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-600)); border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Move Content Up">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
                                     </svg>
                                 </button>
-                                <button wire:click.stop="moveContentDown({{ $moduleContent->id }})" style="background: #F3F4F6; color: #4B5563; border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Move Content Down">
+                                <button wire:click.stop="moveContentDown({{ $moduleContent->id }})" style="background: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-600)); border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Move Content Down">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                     </svg>
                                 </button>
                             </div>
-                            <button wire:click.stop="deleteContent({{ $moduleContent->id }})" wire:confirm="Are you sure you want to delete this content?" class="opacity-0 group-hover:opacity-100 transition-opacity" style="background: #FEE2E2; color: #EF4444; border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Delete Content">
+                            <button wire:click.stop="deleteContent({{ $moduleContent->id }})" wire:confirm="Are you sure you want to delete this content?" class="opacity-0 group-hover:opacity-100 transition-opacity" style="background: rgb(var(--c-red-100)); color: rgb(var(--c-red-500)); border: none; padding: 8px; border-radius: 0.375rem; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Delete Content">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
@@ -1044,7 +1044,7 @@ new #[Layout('layouts.app')] class extends Component
             @endforeach
             
             @if($this->contents->isEmpty())
-                <div style="padding: 1rem; color: #6b7280;">
+                <div style="padding: 1rem; color: rgb(var(--c-gray-500));">
                     No contents available for this module.
                 </div>
             @endif
@@ -1055,17 +1055,17 @@ new #[Layout('layouts.app')] class extends Component
     <!-- Create Course Modal -->
     @if($showCreateCourseModal)
     <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; display: flex; align-items: center; justify-content: center;">
-        <div style="background-color: white; border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: #111827;">Create New Course</h2>
+        <div style="background-color: rgb(var(--c-white)); border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: rgb(var(--c-gray-900));">Create New Course</h2>
             
             <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Course Title</label>
-                <input type="text" wire:model="newCourseTitle" placeholder="Enter course title" style="width: 100%; border: 1px solid #D1D5DB; border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
-                @error('newCourseTitle') <span style="color: #EF4444; font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Course Title</label>
+                <input type="text" wire:model="newCourseTitle" placeholder="Enter course title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                @error('newCourseTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-                <button wire:click="$set('showCreateCourseModal', false)" style="padding: 0.5rem 1rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; background-color: white; font-size: 0.875rem; font-weight: 500; color: #374151; cursor: pointer;">Cancel</button>
+                <button wire:click="$set('showCreateCourseModal', false)" style="padding: 0.5rem 1rem; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; background-color: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); cursor: pointer;">Cancel</button>
                 <button wire:click="createCourse" style="padding: 0.5rem 1rem; border: none; border-radius: 0.375rem; background-color: #4F46E5; color: white; font-size: 0.875rem; font-weight: 500; cursor: pointer;">Create Course</button>
             </div>
         </div>
@@ -1075,17 +1075,17 @@ new #[Layout('layouts.app')] class extends Component
     <!-- Edit Course Modal -->
     @if($showEditCourseModal)
     <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; display: flex; align-items: center; justify-content: center;">
-        <div style="background-color: white; border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: #111827;">Edit Course</h2>
+        <div style="background-color: rgb(var(--c-white)); border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: rgb(var(--c-gray-900));">Edit Course</h2>
 
             <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Course Title</label>
-                <input type="text" wire:model="editCourseTitle" wire:keydown.enter="updateCourse" placeholder="Enter course title" style="width: 100%; border: 1px solid #D1D5DB; border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
-                @error('editCourseTitle') <span style="color: #EF4444; font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Course Title</label>
+                <input type="text" wire:model="editCourseTitle" wire:keydown.enter="updateCourse" placeholder="Enter course title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                @error('editCourseTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-                <button wire:click="$set('showEditCourseModal', false)" style="padding: 0.5rem 1rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; background-color: white; font-size: 0.875rem; font-weight: 500; color: #374151; cursor: pointer;">Cancel</button>
+                <button wire:click="$set('showEditCourseModal', false)" style="padding: 0.5rem 1rem; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; background-color: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); cursor: pointer;">Cancel</button>
                 <button wire:click="updateCourse" style="padding: 0.5rem 1rem; border: none; border-radius: 0.375rem; background-color: #4F46E5; color: white; font-size: 0.875rem; font-weight: 500; cursor: pointer;">Save Changes</button>
             </div>
         </div>
@@ -1095,17 +1095,17 @@ new #[Layout('layouts.app')] class extends Component
     <!-- Create Module Modal -->
     @if($showCreateModuleModal)
     <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; display: flex; align-items: center; justify-content: center;">
-        <div style="background-color: white; border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: #111827;">Create New Module</h2>
+        <div style="background-color: rgb(var(--c-white)); border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: rgb(var(--c-gray-900));">Create New Module</h2>
             
             <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Module Title</label>
-                <input type="text" wire:model="newModuleTitle" placeholder="Enter module title" style="width: 100%; border: 1px solid #D1D5DB; border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
-                @error('newModuleTitle') <span style="color: #EF4444; font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Module Title</label>
+                <input type="text" wire:model="newModuleTitle" placeholder="Enter module title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                @error('newModuleTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-                <button wire:click="$set('showCreateModuleModal', false)" style="padding: 0.5rem 1rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; background-color: white; font-size: 0.875rem; font-weight: 500; color: #374151; cursor: pointer;">Cancel</button>
+                <button wire:click="$set('showCreateModuleModal', false)" style="padding: 0.5rem 1rem; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; background-color: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); cursor: pointer;">Cancel</button>
                 <button wire:click="createModule" style="padding: 0.5rem 1rem; border: none; border-radius: 0.375rem; background-color: #4F46E5; color: white; font-size: 0.875rem; font-weight: 500; cursor: pointer;">Create Module</button>
             </div>
         </div>
@@ -1115,17 +1115,17 @@ new #[Layout('layouts.app')] class extends Component
     <!-- Edit Module Modal -->
     @if($showEditModuleModal)
     <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; display: flex; align-items: center; justify-content: center;">
-        <div style="background-color: white; border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: #111827;">Edit Module</h2>
+        <div style="background-color: rgb(var(--c-white)); border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: rgb(var(--c-gray-900));">Edit Module</h2>
 
             <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Module Title</label>
-                <input type="text" wire:model="editModuleTitle" wire:keydown.enter="updateModule" placeholder="Enter module title" style="width: 100%; border: 1px solid #D1D5DB; border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
-                @error('editModuleTitle') <span style="color: #EF4444; font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Module Title</label>
+                <input type="text" wire:model="editModuleTitle" wire:keydown.enter="updateModule" placeholder="Enter module title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                @error('editModuleTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-                <button wire:click="$set('showEditModuleModal', false)" style="padding: 0.5rem 1rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; background-color: white; font-size: 0.875rem; font-weight: 500; color: #374151; cursor: pointer;">Cancel</button>
+                <button wire:click="$set('showEditModuleModal', false)" style="padding: 0.5rem 1rem; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; background-color: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); cursor: pointer;">Cancel</button>
                 <button wire:click="updateModule" style="padding: 0.5rem 1rem; border: none; border-radius: 0.375rem; background-color: #4F46E5; color: white; font-size: 0.875rem; font-weight: 500; cursor: pointer;">Save Changes</button>
             </div>
         </div>
@@ -1135,20 +1135,20 @@ new #[Layout('layouts.app')] class extends Component
     <!-- Content Start Date Modal -->
     @if($showContentDateModal)
     <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; display: flex; align-items: center; justify-content: center;">
-        <div style="background-color: white; border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem; color: #111827;">Start Date</h2>
-            <p style="font-size: 0.875rem; color: #6B7280; margin-bottom: 1rem;">When should learners start reading or studying this content?</p>
+        <div style="background-color: rgb(var(--c-white)); border-radius: 0.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); padding: 1.5rem; width: 100%; max-width: 28rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem; color: rgb(var(--c-gray-900));">Start Date</h2>
+            <p style="font-size: 0.875rem; color: rgb(var(--c-gray-500)); margin-bottom: 1rem;">When should learners start reading or studying this content?</p>
 
             <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Date</label>
-                <input type="date" wire:model="contentStudyDate" wire:keydown.enter="updateContentDate" style="width: 100%; border: 1px solid #D1D5DB; border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
-                @error('contentStudyDate') <span style="color: #EF4444; font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Date</label>
+                <input type="date" wire:model="contentStudyDate" wire:keydown.enter="updateContentDate" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                @error('contentStudyDate') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
             </div>
 
             <div style="display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem;">
-                <button wire:click="clearContentDate" style="padding: 0.5rem 1rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; background-color: white; font-size: 0.875rem; font-weight: 500; color: #6B7280; cursor: pointer;">Clear date</button>
+                <button wire:click="clearContentDate" style="padding: 0.5rem 1rem; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; background-color: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-500)); cursor: pointer;">Clear date</button>
                 <div style="display: flex; gap: 0.75rem;">
-                    <button wire:click="$set('showContentDateModal', false)" style="padding: 0.5rem 1rem; border: 1px solid #D1D5DB; border-radius: 0.375rem; background-color: white; font-size: 0.875rem; font-weight: 500; color: #374151; cursor: pointer;">Cancel</button>
+                    <button wire:click="$set('showContentDateModal', false)" style="padding: 0.5rem 1rem; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; background-color: rgb(var(--c-white)); font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); cursor: pointer;">Cancel</button>
                     <button wire:click="updateContentDate" style="padding: 0.5rem 1rem; border: none; border-radius: 0.375rem; background-color: #4F46E5; color: white; font-size: 0.875rem; font-weight: 500; cursor: pointer;">Save Date</button>
                 </div>
             </div>

@@ -345,11 +345,11 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div style="display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; background-color: #F9FAFB;">
+<div style="display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; background-color: rgb(var(--c-gray-50));">
     
     <!-- Header -->
-    <div style="background: white; border-bottom: 1px solid #E5E7EB; padding: 30px 40px;">
-        <a href="{{ route('classes.index') }}" wire:navigate style="color: #4F46E5; text-decoration: none; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; margin-bottom: 15px;">
+    <div style="background: rgb(var(--c-white)); border-bottom: 1px solid rgb(var(--c-gray-200)); padding: 30px 40px;">
+        <a href="{{ route('classes.index') }}" wire:navigate style="color: rgb(var(--c-indigo-600)); text-decoration: none; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; margin-bottom: 15px;">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
             </svg>
@@ -362,17 +362,17 @@ new #[Layout('layouts.app')] class extends Component {
                         <div>
                             <input type="text" wire:model="title" autofocus
                                    wire:keydown.escape="cancelEditingTitle"
-                                   style="font-size: 24px; font-weight: 800; color: #111827; padding: 4px 8px; border: 1px solid #A5B4FC; border-radius: 6px; outline: none; min-width: 320px;">
-                            @error('title') <span style="display: block; color: #EF4444; font-size: 12px; font-weight: 500; margin-top: 4px;">{{ $message }}</span> @enderror
+                                   style="font-size: 24px; font-weight: 800; color: rgb(var(--c-gray-900)); padding: 4px 8px; border: 1px solid rgb(var(--c-indigo-300)); border-radius: 6px; outline: none; min-width: 320px;">
+                            @error('title') <span style="display: block; color: rgb(var(--c-red-500)); font-size: 12px; font-weight: 500; margin-top: 4px;">{{ $message }}</span> @enderror
                         </div>
                         <button type="submit" class="btn-solve" style="background-color: #4F46E5; padding: 8px 14px; font-size: 13px;">Save</button>
-                        <button type="button" wire:click="cancelEditingTitle" style="background: white; border: 1px solid #D1D5DB; color: #4B5563; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;">Cancel</button>
+                        <button type="button" wire:click="cancelEditingTitle" style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); color: rgb(var(--c-gray-600)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;">Cancel</button>
                     </form>
                 @else
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                        <h1 style="margin: 0; font-size: 28px; font-weight: 800; color: #111827;">{{ $classroom->title }}</h1>
+                        <h1 style="margin: 0; font-size: 28px; font-weight: 800; color: rgb(var(--c-gray-900));">{{ $classroom->title }}</h1>
                         <button type="button" wire:click="startEditingTitle" title="Rename class"
-                                style="background: none; border: none; cursor: pointer; color: #6B7280; padding: 4px; line-height: 0; opacity: 0.6; transition: opacity 0.2s;"
+                                style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px; line-height: 0; opacity: 0.6; transition: opacity 0.2s;"
                                 onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
                             <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -380,7 +380,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </button>
                     </div>
                 @endif
-                <div style="display: flex; gap: 15px; font-size: 13px; color: #6B7280; align-items: center;">
+                <div style="display: flex; gap: 15px; font-size: 13px; color: rgb(var(--c-gray-500)); align-items: center;">
                     <span style="display: flex; align-items: center; gap: 6px;">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
@@ -400,9 +400,9 @@ new #[Layout('layouts.app')] class extends Component {
                         title="{{ $classroom->is_public ? 'Make this class private' : 'Make this class public' }}"
                         class="badge"
                         style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; padding: 6px 12px;
-                               background-color: {{ $classroom->is_public ? '#ECFDF5' : '#F3F4F6' }};
-                               color: {{ $classroom->is_public ? '#047857' : '#4B5563' }};
-                               border: 1px solid {{ $classroom->is_public ? '#A7F3D0' : '#E5E7EB' }};">
+                               background-color: {{ $classroom->is_public ? 'rgb(var(--c-emerald-50))' : 'rgb(var(--c-gray-100))' }};
+                               color: {{ $classroom->is_public ? 'rgb(var(--c-emerald-700))' : 'rgb(var(--c-gray-600))' }};
+                               border: 1px solid {{ $classroom->is_public ? 'rgb(var(--c-emerald-200))' : 'rgb(var(--c-gray-200))' }};">
                     @if($classroom->is_public)
                         <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18a15 15 0 010-18z"></path>
@@ -417,8 +417,8 @@ new #[Layout('layouts.app')] class extends Component {
                 </button>
                 <button type="button" wire:click="deleteClassroom"
                         wire:confirm="Delete &quot;{{ $classroom->title }}&quot;? Attendees will lose access to its courses."
-                        style="display: inline-flex; align-items: center; gap: 6px; background: white; border: 1px solid #FECACA; color: #DC2626; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;"
-                        onmouseover="this.style.backgroundColor='#FEF2F2'" onmouseout="this.style.backgroundColor='white'">
+                        style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-red-200)); color: rgb(var(--c-red-600)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;"
+                        onmouseover="this.style.backgroundColor='rgb(var(--c-red-50))'" onmouseout="this.style.backgroundColor='rgb(var(--c-white))'">
                     <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
@@ -429,7 +429,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     @if (session('success_visibility'))
-        <div style="margin: 20px 40px -20px; background-color: #ECFDF5; color: #065F46; padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid #A7F3D0;">
+        <div style="margin: 20px 40px -20px; background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-800)); padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid rgb(var(--c-emerald-200));">
             {{ session('success_visibility') }}
         </div>
     @endif
@@ -439,26 +439,26 @@ new #[Layout('layouts.app')] class extends Component {
         <!-- Attendees Section -->
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #111827;">Class Attendees ({{ $this->attendees->count() }})</h2>
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: rgb(var(--c-gray-900));">Class Attendees ({{ $this->attendees->count() }})</h2>
             </div>
             
-            <div style="background: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 25px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+            <div style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 12px; padding: 25px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                 @if (session('success_attendee'))
-                    <div style="background-color: #ECFDF5; color: #065F46; padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 20px; border: 1px solid #A7F3D0;">
+                    <div style="background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-800)); padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 20px; border: 1px solid rgb(var(--c-emerald-200));">
                         {{ session('success_attendee') }}
                     </div>
                 @endif
                 
                 <form wire:submit="sendInvites" style="margin-bottom: 30px;">
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Invite by email</label>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Invite by email</label>
 
                     {{-- Chips plus a free-text box, so a pasted list of addresses works as well as one at a time. --}}
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; border: 1px solid #D1D5DB; border-radius: 8px; padding: 8px; background: white;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; padding: 8px; background: rgb(var(--c-white));">
                         @foreach($inviteEmails as $email)
-                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #3730A3; border-radius: 9999px; padding: 4px 6px 4px 10px; font-size: 12px; font-weight: 600;">
+                            <span style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); color: rgb(var(--c-indigo-800)); border-radius: 9999px; padding: 4px 6px 4px 10px; font-size: 12px; font-weight: 600;">
                                 {{ $email }}
                                 <button type="button" wire:click="removeEmail('{{ $email }}')" title="Remove {{ $email }}"
-                                        style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: none; border-radius: 9999px; background: #C7D2FE; color: #3730A3; font-size: 11px; line-height: 1; cursor: pointer;">&times;</button>
+                                        style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: none; border-radius: 9999px; background: rgb(var(--c-indigo-200)); color: rgb(var(--c-indigo-800)); font-size: 11px; line-height: 1; cursor: pointer;">&times;</button>
                             </span>
                         @endforeach
 
@@ -467,13 +467,13 @@ new #[Layout('layouts.app')] class extends Component {
                                wire:keydown.tab="stageEmails"
                                wire:blur="stageEmails"
                                placeholder="{{ $inviteEmails ? 'Add another…' : 'name@example.com, someone@else.com' }}"
-                               style="flex: 1; min-width: 200px; border: none; outline: none; padding: 4px; font-size: 13px; color: #111827; background: transparent;">
+                               style="flex: 1; min-width: 200px; border: none; outline: none; padding: 4px; font-size: 13px; color: rgb(var(--c-gray-900)); background: transparent;">
                     </div>
 
-                    <p style="margin: 6px 0 0; font-size: 11px; color: #6B7280;">
+                    <p style="margin: 6px 0 0; font-size: 11px; color: rgb(var(--c-gray-500));">
                         Press Enter after each address. People without an account are emailed an invitation and join this class as soon as they finish signing up.
                     </p>
-                    @error('inviteInput') <span style="color: #EF4444; font-size: 11px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                    @error('inviteInput') <span style="color: rgb(var(--c-red-500)); font-size: 11px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
 
                     <button type="submit" class="btn-solve" style="background-color: #4F46E5; padding: 10px 20px; margin-top: 12px;">
                         <span wire:loading.remove wire:target="sendInvites">Send invites</span>
@@ -483,31 +483,31 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div style="display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto;">
                     @forelse($this->attendees as $attendee)
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #F9FAFB; border: 1px solid #F3F4F6; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgb(var(--c-gray-50)); border: 1px solid rgb(var(--c-gray-100)); border-radius: 8px;">
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <div style="width: 36px; height: 36px; border-radius: 50%; background-color: {{ $attendee->isPendingInvite() ? '#FEF3C7' : '#E0E7FF' }}; display: flex; align-items: center; justify-content: center; color: {{ $attendee->isPendingInvite() ? '#B45309' : '#4338CA' }}; font-weight: 700; font-size: 14px;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background-color: {{ $attendee->isPendingInvite() ? 'rgb(var(--c-amber-100))' : 'rgb(var(--c-indigo-100))' }}; display: flex; align-items: center; justify-content: center; color: {{ $attendee->isPendingInvite() ? 'rgb(var(--c-amber-700))' : 'rgb(var(--c-indigo-700))' }}; font-weight: 700; font-size: 14px;">
                                     {{ strtoupper(substr($attendee->displayName(), 0, 1)) }}
                                 </div>
                                 <div>
-                                    <p style="margin: 0; font-weight: 600; font-size: 14px; color: #1F2937; display: flex; align-items: center; gap: 8px;">
+                                    <p style="margin: 0; font-weight: 600; font-size: 14px; color: rgb(var(--c-gray-800)); display: flex; align-items: center; gap: 8px;">
                                         {{ $attendee->displayName() }}
                                         @if($attendee->isPendingInvite())
-                                            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #B45309; background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 9999px; padding: 2px 8px;">Invited</span>
+                                            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(var(--c-amber-700)); background: rgb(var(--c-amber-100)); border: 1px solid rgb(var(--c-amber-200)); border-radius: 9999px; padding: 2px 8px;">Invited</span>
                                         @endif
                                     </p>
-                                    <p style="margin: 0; font-size: 12px; color: #6B7280;">
+                                    <p style="margin: 0; font-size: 12px; color: rgb(var(--c-gray-500));">
                                         {{ $attendee->email }}@if($attendee->isPendingInvite()) · hasn't finished signing up @endif
                                     </p>
                                 </div>
                             </div>
-                            <button wire:click="removeAttendee({{ $attendee->id }})" wire:confirm="Are you sure you want to remove this attendee?" style="background: none; border: none; cursor: pointer; color: #EF4444; padding: 5px; opacity: 0.6; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
+                            <button wire:click="removeAttendee({{ $attendee->id }})" wire:confirm="Are you sure you want to remove this attendee?" style="background: none; border: none; cursor: pointer; color: rgb(var(--c-red-500)); padding: 5px; opacity: 0.6; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
                                 <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
                             </button>
                         </div>
                     @empty
-                        <div style="text-align: center; padding: 30px; color: #9CA3AF; font-size: 13px;">
+                        <div style="text-align: center; padding: 30px; color: rgb(var(--c-gray-400)); font-size: 13px;">
                             No attendees added yet.
                         </div>
                     @endforelse
@@ -518,28 +518,28 @@ new #[Layout('layouts.app')] class extends Component {
         <!-- Courses Section -->
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #111827;">Class Courses ({{ $this->classCourses->count() }})</h2>
-                <a href="{{ route('classes.courses.add', $classroom->id) }}" wire:navigate class="btn-solve" style="background-color: #10B981; text-decoration: none; padding: 10px 18px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px;">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: rgb(var(--c-gray-900));">Class Courses ({{ $this->classCourses->count() }})</h2>
+                <a href="{{ route('classes.courses.add', $classroom->id) }}" wire:navigate class="btn-solve" style="background-color: rgb(var(--c-emerald-500)); text-decoration: none; padding: 10px 18px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px;">
                     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Add Course
                 </a>
             </div>
 
             @if (session('success_course'))
-                <div style="background-color: #ECFDF5; color: #065F46; padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 15px; border: 1px solid #A7F3D0;">
+                <div style="background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-800)); padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 15px; border: 1px solid rgb(var(--c-emerald-200));">
                     {{ session('success_course') }}
                 </div>
             @endif
 
             @if (session('error_course'))
-                <div style="background-color: #FEF2F2; color: #991B1B; padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 15px; border: 1px solid #FECACA;">
+                <div style="background-color: rgb(var(--c-red-50)); color: rgb(var(--c-red-800)); padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 15px; border: 1px solid rgb(var(--c-red-200));">
                     {{ session('error_course') }}
                 </div>
             @endif
             
-            <div style="background: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 25px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+            <div style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 12px; padding: 25px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                 @if($this->classCourses->count() > 1)
-                    <p style="margin: 0 0 12px; font-size: 12px; color: #6B7280;">
+                    <p style="margin: 0 0 12px; font-size: 12px; color: rgb(var(--c-gray-500));">
                         Courses appear to attendees in this order. Use the arrows to rearrange the syllabus.
                     </p>
                 @endif
@@ -547,37 +547,37 @@ new #[Layout('layouts.app')] class extends Component {
                 <div style="display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto;">
                     @forelse($this->classCourses as $course)
                         @php $rosterOpen = (int) $rosterCourseId === (int) $course->id; @endphp
-                        <div wire:key="class-course-{{ $course->id }}" style="background: #F9FAFB; border: 1px solid {{ $rosterOpen ? '#C7D2FE' : '#F3F4F6' }}; border-radius: 8px;">
+                        <div wire:key="class-course-{{ $course->id }}" style="background: rgb(var(--c-gray-50)); border: 1px solid {{ $rosterOpen ? 'rgb(var(--c-indigo-200))' : 'rgb(var(--c-gray-100))' }}; border-radius: 8px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px;">
                                 <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
                                     {{-- Reorder handles: first course can't go up, last can't go down. --}}
                                     <div style="display: flex; flex-direction: column; gap: 2px;">
                                         <button type="button" wire:click="moveCourseUp({{ $course->id }})" @disabled($loop->first) title="Move up"
-                                                style="width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; background: white; border: 1px solid #D1D5DB; border-radius: 4px; color: #4B5563; font-size: 10px; line-height: 1; cursor: {{ $loop->first ? 'not-allowed' : 'pointer' }}; opacity: {{ $loop->first ? '0.4' : '1' }};">&uarr;</button>
+                                                style="width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 4px; color: rgb(var(--c-gray-600)); font-size: 10px; line-height: 1; cursor: {{ $loop->first ? 'not-allowed' : 'pointer' }}; opacity: {{ $loop->first ? '0.4' : '1' }};">&uarr;</button>
                                         <button type="button" wire:click="moveCourseDown({{ $course->id }})" @disabled($loop->last) title="Move down"
-                                                style="width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; background: white; border: 1px solid #D1D5DB; border-radius: 4px; color: #4B5563; font-size: 10px; line-height: 1; cursor: {{ $loop->last ? 'not-allowed' : 'pointer' }}; opacity: {{ $loop->last ? '0.4' : '1' }};">&darr;</button>
+                                                style="width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); border-radius: 4px; color: rgb(var(--c-gray-600)); font-size: 10px; line-height: 1; cursor: {{ $loop->last ? 'not-allowed' : 'pointer' }}; opacity: {{ $loop->last ? '0.4' : '1' }};">&darr;</button>
                                     </div>
-                                    <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; background-color: #D1FAE5; display: flex; align-items: center; justify-content: center; color: #059669;">
+                                    <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; background-color: rgb(var(--c-emerald-100)); display: flex; align-items: center; justify-content: center; color: rgb(var(--c-emerald-600));">
                                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.232.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                                         </svg>
                                     </div>
                                     <div style="min-width: 0;">
-                                        <p style="margin: 0; font-weight: 600; font-size: 14px; color: #1F2937;">{{ $course->title }}</p>
-                                        <p style="margin: 0; font-size: 12px; color: #6B7280;">{{ $course->modules_count }} {{ str('Module')->plural($course->modules_count) }}</p>
+                                        <p style="margin: 0; font-weight: 600; font-size: 14px; color: rgb(var(--c-gray-800));">{{ $course->title }}</p>
+                                        <p style="margin: 0; font-size: 12px; color: rgb(var(--c-gray-500));">{{ $course->modules_count }} {{ str('Module')->plural($course->modules_count) }}</p>
                                     </div>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
                                     <button type="button" wire:click="toggleRoster({{ $course->id }})"
                                             title="Manage who takes this course"
-                                            style="display: inline-flex; align-items: center; gap: 5px; background: {{ $rosterOpen ? '#EEF2FF' : 'white' }}; border: 1px solid {{ $rosterOpen ? '#C7D2FE' : '#D1D5DB' }}; color: {{ $rosterOpen ? '#3730A3' : '#4B5563' }}; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer;">
+                                            style="display: inline-flex; align-items: center; gap: 5px; background: {{ $rosterOpen ? 'rgb(var(--c-indigo-50))' : 'rgb(var(--c-white))' }}; border: 1px solid {{ $rosterOpen ? 'rgb(var(--c-indigo-200))' : 'rgb(var(--c-gray-300))' }}; color: {{ $rosterOpen ? 'rgb(var(--c-indigo-800))' : 'rgb(var(--c-gray-600))' }}; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer;">
                                         <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                         </svg>
                                         Learners
                                     </button>
-                                    <a href="{{ route('course.show', $course->id) }}" style="color: #4F46E5; font-size: 12px; font-weight: 600; text-decoration: none;">View</a>
-                                    <button wire:click="removeCourse({{ $course->id }})" wire:confirm="Remove this course from the class? Everyone's completion marks for it here are cleared too." style="background: none; border: none; cursor: pointer; color: #EF4444; padding: 5px; opacity: 0.6; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
+                                    <a href="{{ route('course.show', $course->id) }}" style="color: rgb(var(--c-indigo-600)); font-size: 12px; font-weight: 600; text-decoration: none;">View</a>
+                                    <button wire:click="removeCourse({{ $course->id }})" wire:confirm="Remove this course from the class? Everyone's completion marks for it here are cleared too." style="background: none; border: none; cursor: pointer; color: rgb(var(--c-red-500)); padding: 5px; opacity: 0.6; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
                                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                         </svg>
@@ -587,7 +587,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                             {{-- Per-person standing on this one course: progression, promotions, completions --}}
                             @if($rosterOpen)
-                                <div style="border-top: 1px solid #E5E7EB; padding: 12px 15px; background: white; border-radius: 0 0 8px 8px;">
+                                <div style="border-top: 1px solid rgb(var(--c-gray-200)); padding: 12px 15px; background: rgb(var(--c-white)); border-radius: 0 0 8px 8px;">
                                     @php
                                         $isFirst = $this->classroom->isFirstCourse($course->id);
                                         $prevCourse = $this->classroom->previousCourseFor($course->id);
@@ -603,25 +603,25 @@ new #[Layout('layouts.app')] class extends Component {
                                             $prevFinished = ! $prevCourse || $this->classroom->isCourseFinishedFor($prevCourse, $attendee);
                                             $canPromoteToNext = $nextCourse && $this->classroom->canPromoteStudent($nextCourse->id, $attendee->id);
                                         @endphp
-                                        <div wire:key="roster-{{ $course->id }}-{{ $attendee->id }}" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; {{ $loop->last ? '' : 'border-bottom: 1px solid #F3F4F6;' }}">
+                                        <div wire:key="roster-{{ $course->id }}-{{ $attendee->id }}" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; {{ $loop->last ? '' : 'border-bottom: 1px solid rgb(var(--c-gray-100));' }}">
                                             <div style="min-width: 0; opacity: {{ $isRemoved ? '0.55' : '1' }};">
-                                                <p style="margin: 0; font-size: 13px; font-weight: 600; color: #1F2937; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                                <p style="margin: 0; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-800)); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                                     {{ $attendee->displayName() }}
                                                     @if($isFirst)
-                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #1D4ED8; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 9999px; padding: 2px 8px;">First Course</span>
+                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(var(--c-blue-700)); background: rgb(var(--c-blue-50)); border: 1px solid rgb(var(--c-blue-200)); border-radius: 9999px; padding: 2px 8px;">First Course</span>
                                                     @elseif($isPromoted)
-                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #6D28D9; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 9999px; padding: 2px 8px;">Promoted</span>
+                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(var(--c-violet-700)); background: rgb(var(--c-violet-50)); border: 1px solid rgb(var(--c-violet-200)); border-radius: 9999px; padding: 2px 8px;">Promoted</span>
                                                     @else
-                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 9999px; padding: 2px 8px;">Locked</span>
+                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(var(--c-gray-500)); background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200)); border-radius: 9999px; padding: 2px 8px;">Locked</span>
                                                     @endif
                                                     @if($isCompleted)
-                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 9999px; padding: 2px 8px;">Completed</span>
+                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(var(--c-emerald-700)); background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); border-radius: 9999px; padding: 2px 8px;">Completed</span>
                                                     @endif
                                                     @if($isRemoved)
-                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #B91C1C; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 9999px; padding: 2px 8px;">Removed</span>
+                                                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(var(--c-red-700)); background: rgb(var(--c-red-50)); border: 1px solid rgb(var(--c-red-200)); border-radius: 9999px; padding: 2px 8px;">Removed</span>
                                                     @endif
                                                 </p>
-                                                <p style="margin: 3px 0 0; font-size: 11px; color: #6B7280;">
+                                                <p style="margin: 3px 0 0; font-size: 11px; color: rgb(var(--c-gray-500));">
                                                     @if($isCompleted)
                                                         Signed off {{ $enrollment->completed_at->format('M j, Y') }}@if($enrollment->completedBy) by {{ $enrollment->completedBy->displayName() }}@endif
                                                     @elseif($isRemoved)
@@ -645,7 +645,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     @if($isPromoted)
                                                         <button type="button" wire:click="demoteAttendee({{ $course->id }}, {{ $attendee->id }})"
                                                                 title="Revoke promotion to this course"
-                                                                style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; background: #F5F3FF; border: 1px solid #DDD6FE; color: #6D28D9;">
+                                                                style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; background: rgb(var(--c-violet-50)); border: 1px solid rgb(var(--c-violet-200)); color: rgb(var(--c-violet-700));">
                                                             Demote
                                                         </button>
                                                     @else
@@ -653,7 +653,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 @disabled(! $canPromote)
                                                                 @if($canPromote && ! $prevFinished) wire:confirm="{{ $attendee->displayName() }} has not finished &quot;{{ $prevCourse->title }}&quot; yet. Promote them to &quot;{{ $course->title }}&quot; anyway?" @endif
                                                                 title="{{ $prevFinished ? 'Promote to this course' : 'Promote even though the previous course is not finished' }}"
-                                                                style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: {{ $canPromote ? 'pointer' : 'not-allowed' }}; background: {{ $canPromote ? '#2563EB' : '#F3F4F6' }}; border: 1px solid {{ $canPromote ? '#1D4ED8' : '#D1D5DB' }}; color: {{ $canPromote ? 'white' : '#9CA3AF' }}; opacity: {{ $canPromote ? '1' : '0.6' }};">
+                                                                style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: {{ $canPromote ? 'pointer' : 'not-allowed' }}; background: {{ $canPromote ? '#2563EB' : 'rgb(var(--c-gray-100))' }}; border: 1px solid {{ $canPromote ? 'rgb(var(--c-blue-700))' : 'rgb(var(--c-gray-300))' }}; color: {{ $canPromote ? 'white' : 'rgb(var(--c-gray-400))' }}; opacity: {{ $canPromote ? '1' : '0.6' }};">
                                                             Promote
                                                         </button>
                                                     @endif
@@ -664,7 +664,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     <button type="button" wire:click="promoteAttendee({{ $nextCourse->id }}, {{ $attendee->id }})"
                                                             @unless($this->classroom->isCourseFinishedFor($course, $attendee)) wire:confirm="{{ $attendee->displayName() }} has not finished &quot;{{ $course->title }}&quot; yet. Promote them to &quot;{{ $nextCourse->title }}&quot; anyway?" @endunless
                                                             title="Promote to {{ $nextCourse->title }}"
-                                                            style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; background: #4F46E5; border: 1px solid #4338CA; color: white;">
+                                                            style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; background: #4F46E5; border: 1px solid rgb(var(--c-indigo-700)); color: white;">
                                                         Promote to Next &rarr;
                                                     </button>
                                                 @endif
@@ -672,9 +672,9 @@ new #[Layout('layouts.app')] class extends Component {
                                                 <button type="button" wire:click="toggleCourseCompleted({{ $course->id }}, {{ $attendee->id }})"
                                                         title="{{ $isCompleted ? 'Clear completion' : 'Mark this course completed for ' . $attendee->displayName() }}"
                                                         style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer;
-                                                               background: {{ $isCompleted ? '#ECFDF5' : 'white' }};
-                                                               border: 1px solid {{ $isCompleted ? '#A7F3D0' : '#D1D5DB' }};
-                                                               color: {{ $isCompleted ? '#047857' : '#4B5563' }};">
+                                                               background: {{ $isCompleted ? 'rgb(var(--c-emerald-50))' : 'rgb(var(--c-white))' }};
+                                                               border: 1px solid {{ $isCompleted ? 'rgb(var(--c-emerald-200))' : 'rgb(var(--c-gray-300))' }};
+                                                               color: {{ $isCompleted ? 'rgb(var(--c-emerald-700))' : 'rgb(var(--c-gray-600))' }};">
                                                     <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
                                                     </svg>
@@ -684,15 +684,15 @@ new #[Layout('layouts.app')] class extends Component {
                                                         @if(! $isRemoved) wire:confirm="Remove {{ $attendee->displayName() }} from &quot;{{ $course->title }}&quot;? They stay in the class and keep its other courses." @endif
                                                         title="{{ $isRemoved ? 'Give this course back' : 'Remove from this course only' }}"
                                                         style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer;
-                                                               background: {{ $isRemoved ? '#EEF2FF' : 'white' }};
-                                                               border: 1px solid {{ $isRemoved ? '#C7D2FE' : '#FECACA' }};
-                                                               color: {{ $isRemoved ? '#3730A3' : '#DC2626' }};">
+                                                               background: {{ $isRemoved ? 'rgb(var(--c-indigo-50))' : 'rgb(var(--c-white))' }};
+                                                               border: 1px solid {{ $isRemoved ? 'rgb(var(--c-indigo-200))' : 'rgb(var(--c-red-200))' }};
+                                                               color: {{ $isRemoved ? 'rgb(var(--c-indigo-800))' : 'rgb(var(--c-red-600))' }};">
                                                     {{ $isRemoved ? 'Restore' : 'Remove' }}
                                                 </button>
                                             </div>
                                         </div>
                                     @empty
-                                        <div style="text-align: center; padding: 15px; color: #9CA3AF; font-size: 12px;">
+                                        <div style="text-align: center; padding: 15px; color: rgb(var(--c-gray-400)); font-size: 12px;">
                                             No attendees in this class yet.
                                         </div>
                                     @endforelse
@@ -700,8 +700,8 @@ new #[Layout('layouts.app')] class extends Component {
                             @endif
                         </div>
                     @empty
-                        <div style="text-align: center; padding: 30px; color: #9CA3AF; font-size: 13px;">
-                            No courses added yet. <a href="{{ route('classes.courses.add', $classroom->id) }}" wire:navigate style="color: #10B981; font-weight: 600;">Add one now →</a>
+                        <div style="text-align: center; padding: 30px; color: rgb(var(--c-gray-400)); font-size: 13px;">
+                            No courses added yet. <a href="{{ route('classes.courses.add', $classroom->id) }}" wire:navigate style="color: rgb(var(--c-emerald-500)); font-weight: 600;">Add one now →</a>
                         </div>
                     @endforelse
                 </div>

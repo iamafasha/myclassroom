@@ -6,6 +6,16 @@
     <x-pdf-viewer-engine /> and drive it through window.createPdfViewer().
 --}}
 @once
+    {{-- Dark theme: show the page inverted (black text on white becomes light on dark).
+         hue-rotate puts colours back near their own hue after the inversion. Only the
+         canvas is filtered, so the page badge and resize handles keep their colours;
+         0.9 rather than 1 keeps the page off pure black. Printing is left alone. --}}
+    <style>
+        @media screen {
+            :root[data-theme="dark"] .pdf-page { background: #1a1a1a !important; }
+            :root[data-theme="dark"] .pdf-page canvas { filter: invert(0.9) hue-rotate(180deg); }
+        }
+    </style>
     {{-- Self-hosted pdf.js (public/vendor/pdfjs/<version>). The path is versioned, so it is
          served with immutable long-lived cache headers (see public/vendor/pdfjs/.htaccess). To upgrade,
          drop the new build in a new version folder and bump $pdfjsBase. --}}
@@ -599,6 +609,7 @@
                     for (let num = startPage; num <= endPage; num++) {
                         const el = document.createElement('div');
                         el.setAttribute('style', PAGE_STYLE);
+                        el.className = 'pdf-page';
                         el.dataset.page = num;
                         el._visible = false;
 
@@ -648,7 +659,7 @@
                         reset();
 
                         if (startPage > endPage) {
-                            container.innerHTML = '<p style="color:#6B7280;font-size:13px;padding:16px;">No pages to display.</p>';
+                            container.innerHTML = '<p style="color:rgb(var(--c-gray-500));font-size:13px;padding:16px;">No pages to display.</p>';
                             return Promise.resolve();
                         }
 
