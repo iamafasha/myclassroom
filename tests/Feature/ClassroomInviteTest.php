@@ -116,7 +116,7 @@ it('keeps non-admins off the invite form', function () {
     $outsider = User::factory()->create();
 
     Livewire::actingAs($outsider)->test('classes.show', ['classroom' => $classroom])
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 it('shows pending invitations in the attendee list', function () {

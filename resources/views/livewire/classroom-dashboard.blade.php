@@ -186,6 +186,13 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         if ($oldCourse || $oldModule) {
+            // Only for someone who may see the course, so stepping through ids can't
+            // uncover the addresses of courses that aren't public.
+            abort_unless(
+                $owner->isListed() || (auth()->check() && Course::visibleTo(auth()->user())->whereKey($owner->id)->exists()),
+                404
+            );
+
             $target = $oldModule ? $oldModule->url() : ($course ?? $oldCourse)->url();
             $query = request()->getQueryString();
 

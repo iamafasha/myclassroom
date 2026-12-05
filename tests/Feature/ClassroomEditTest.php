@@ -116,7 +116,7 @@ it('stops a non-admin from opening the management page to rename', function () {
     ['stranger' => $stranger, 'classroom' => $classroom] = seedEditableClassroom();
 
     Livewire::actingAs($stranger)->test('classes.show', ['classroom' => $classroom])
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 it('edits the class on a Settings tab that opens from the address', function () {

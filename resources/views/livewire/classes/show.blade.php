@@ -46,13 +46,19 @@ new #[Layout('layouts.app')] class extends Component {
      */
     public function mount(Classroom $classroom)
     {
-        // Reached by its id or an old slug: move, for good, to its current address.
+        $user = auth()->user();
+
+        // Reached by its id or an old slug: move, for good, to its current address. Only
+        // for someone who may see the class, so stepping through ids can't uncover the
+        // addresses of private classes.
         $asked = request()->route()?->originalParameter('classroom');
         if ($asked !== null && $asked !== $classroom->slug && request()->route()->getName() === 'classes.show') {
+            abort_unless(
+                $classroom->is_public || $classroom->isAdministeredBy($user) || ($user && $classroom->hasMember($user)),
+                404
+            );
             abort(new \Illuminate\Http\RedirectResponse($classroom->url(), 301));
         }
-
-        $user = auth()->user();
 
         if (! $classroom->isAdministeredBy($user)) {
             // Responses are built directly: inside a component, redirect() records a Livewire redirect.
@@ -69,7 +75,8 @@ new #[Layout('layouts.app')] class extends Component {
                 abort(new \Illuminate\Http\RedirectResponse(route('login')));
             }
 
-            abort(403, 'You do not manage this class.');
+            // A private class doesn't exist as far as outsiders can tell.
+            abort(404);
         }
 
         $this->classroom = $classroom;

@@ -85,7 +85,31 @@ it('serves one class address to its admin, its members and everyone else', funct
     $this->actingAs($teacher)->get('/classes/' . $classroom->id)->assertStatus(301)->assertRedirect('/classes/open-physics');
 
     $private = Classroom::create(['title' => 'Closed', 'admin_id' => $teacher->id]);
-    $this->actingAs($visitor)->get($private->url())->assertForbidden();
+    $this->actingAs($visitor)->get($private->url())->assertNotFound();
+});
+
+it('keeps private classes and courses out of the landing page, search, sitemap and id lookups', function () {
+    seedListedCourse();
+    $teacher = User::factory()->create();
+    $private = Classroom::create(['title' => 'Secret Chemistry', 'admin_id' => $teacher->id]);
+    $hidden = Course::create(['title' => 'Hidden Alchemy', 'slug' => 'hidden-alchemy', 'created_by' => $teacher->id]);
+    $private->addCourse($hidden->id);
+    $member = User::factory()->create();
+    $private->join($member);
+
+    $this->get('/')->assertOk()->assertSee('Open Physics')->assertDontSee('Secret Chemistry')->assertDontSee('Hidden Alchemy');
+    $this->get('/?q=Secret')->assertOk()->assertDontSee('Secret Chemistry');
+    $this->get('/?q=Alchemy')->assertOk()->assertDontSee('Secret Chemistry')->assertDontSee('Hidden Alchemy');
+    $this->get('/sitemap.xml')->assertOk()->assertDontSee('secret-chemistry')->assertDontSee('hidden-alchemy');
+
+    // Stepping through ids must not reveal where a private class or course lives.
+    $this->get('/classes/' . $private->id)->assertNotFound();
+    $this->actingAs(User::factory()->create())->get('/classes/' . $private->id)->assertNotFound();
+    $this->get('/course/' . $hidden->id)->assertNotFound();
+
+    // People who belong still get moved to the current address.
+    $this->actingAs($member)->get('/classes/' . $private->id)->assertStatus(301)->assertRedirect($private->url());
+    $this->actingAs($member)->get('/course/' . $hidden->id)->assertStatus(301)->assertRedirect($hidden->url());
 });
 
 it('gives every class a readable unique slug', function () {
