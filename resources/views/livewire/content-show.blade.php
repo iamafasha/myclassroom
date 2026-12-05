@@ -298,6 +298,12 @@ new #[Layout('layouts.app')] class extends Component
      * Removes this lesson and everything inside it. Pivot rows — and with them any exercise
      * answers — go with the module content through the schema's cascades.
      */
+    /** Ticks the lesson done (or undoes it) in place, so a playing video or open PDF carries on. */
+    public function toggleComplete()
+    {
+        $this->moduleContent->toggleCompletedFor(auth()->user());
+    }
+
     public function deleteModuleContent()
     {
         $this->authorizeManage();
@@ -590,7 +596,7 @@ new #[Layout('layouts.app')] class extends Component
             transform: translateY(12px);
             pointer-events: none;
         }
-        .content-read .cs-footer form button,
+        .content-read .cs-footer .cs-complete button,
         .content-read .cs-footer > a {
             padding: 8px 14px !important;
             font-size: 14px;
@@ -598,7 +604,7 @@ new #[Layout('layouts.app')] class extends Component
             white-space: nowrap;
             box-shadow: 0 6px 16px -6px rgba(17, 24, 39, 0.35);
         }
-        .content-read .cs-footer form button svg,
+        .content-read .cs-footer .cs-complete button svg,
         .content-read .cs-footer > a svg { width: 16px; height: 16px; }
         .content-read .cs-footer > a { background-color: rgb(var(--c-white)) !important; }
         .content-read .cs-footer > span { display: none; }
@@ -621,7 +627,7 @@ new #[Layout('layouts.app')] class extends Component
                truncated rather than wrapping, the unmark hint dropped. */
             .content-read .cs-footer { flex-wrap: nowrap !important; }
             .content-read .cs-footer > a { min-width: 0; flex-shrink: 1; }
-            .content-read .cs-footer form { flex-shrink: 0; }
+            .content-read .cs-footer .cs-complete { flex-shrink: 0; }
             .content-read .cs-footer .cs-unmark-hint { display: none; }
             .content-read .cs-footer .cs-next-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .content-read .cs-footer > a svg { flex-shrink: 0; }
@@ -1260,7 +1266,7 @@ new #[Layout('layouts.app')] class extends Component
                     </style>
                 @endonce
 
-                    <div class="video-player cs-bleed{{ $youtubeId ? ' is-youtube' : '' }}" id="video-container-{{ $uid }}" tabindex="0">
+                    <div class="video-player cs-bleed{{ $youtubeId ? ' is-youtube' : '' }}" id="video-container-{{ $uid }}" tabindex="0" wire:ignore>
                         {{-- Shown when playback picks up where this viewer stopped last time. --}}
                         <div class="video-player-resume" data-role="resume" hidden>
                             <span>Resuming at <strong data-role="resume-time"></strong></span>
@@ -2117,24 +2123,23 @@ new #[Layout('layouts.app')] class extends Component
              }"
              :class="{ 'is-tucked': tucked }"
              style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgb(var(--c-gray-200)); display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <form action="{{ route('content.toggle-complete', $moduleContent->id) }}" method="POST">
-                @csrf
+            <div class="cs-complete">
                 @if($moduleContent->isCompletedFor(auth()->user()))
-                    <button type="submit" style="background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-600)); border: 1px solid rgb(var(--c-emerald-200)); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+                    <button type="button" wire:click="toggleComplete" wire:confirm="Mark this lesson as not completed?" wire:loading.attr="disabled" wire:target="toggleComplete" style="background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-600)); border: 1px solid rgb(var(--c-emerald-200)); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                         Completed <span class="cs-unmark-hint">(Click to unmark)</span>
                     </button>
                 @else
-                    <button type="submit" style="background-color: #4F46E5; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+                    <button type="button" wire:click="toggleComplete" wire:loading.attr="disabled" wire:target="toggleComplete" style="background-color: #4F46E5; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                         Mark as Completed
                     </button>
                 @endif
-            </form>
+            </div>
 
             @if($this->nextModuleContent)
                 <a href="{{ route('content.show', $this->nextModuleContent->id) }}" wire:navigate

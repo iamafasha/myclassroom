@@ -15,10 +15,13 @@ new #[Layout('layouts.app')] class extends Component {
     /** Public classes show up in Discover and anyone may join them. */
     public bool $is_public = false;
 
-    /** Id of the class whose title is being edited inline, or null. */
+    /** Id of the class open in the Edit class dialog, or null. */
     public ?int $editingId = null;
 
     public string $editingTitle = '';
+
+    /** Draft class type in the Edit class dialog: true for public. */
+    public bool $editingIsPublic = false;
 
     /** Which list is on screen: 'mine', 'attending' or 'discover'. */
     #[Url]
@@ -107,16 +110,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->editingId = $classroom->id;
         $this->editingTitle = $classroom->title;
+        $this->editingIsPublic = (bool) $classroom->is_public;
         $this->resetValidation();
     }
 
     public function cancelEditing()
     {
-        $this->reset(['editingId', 'editingTitle']);
+        $this->reset(['editingId', 'editingTitle', 'editingIsPublic']);
         $this->resetValidation();
     }
 
-    /** Rename a class I administer. */
+    /** Save the name and type of a class I administer. */
     public function updateClassroom()
     {
         $classroom = Classroom::findOrFail($this->editingId);
@@ -125,13 +129,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         $validated = $this->validate([
             'editingTitle' => 'required|string|max:255',
+            'editingIsPublic' => 'boolean',
         ]);
 
-        $classroom->update(['title' => trim($validated['editingTitle'])]);
+        $classroom->update([
+            'title' => trim($validated['editingTitle']),
+            'is_public' => (bool) $validated['editingIsPublic'],
+        ]);
 
-        $this->reset(['editingId', 'editingTitle']);
-        unset($this->classrooms);
-        session()->flash('success', 'Class renamed successfully.');
+        $this->reset(['editingId', 'editingTitle', 'editingIsPublic']);
+        unset($this->classrooms, $this->discoverableClassrooms);
+        session()->flash('success', 'Class saved.');
     }
 
     /** Soft delete a class I administer; attendees and courses stay attached. */
@@ -438,18 +446,6 @@ new #[Layout('layouts.app')] class extends Component {
                          onmouseout="this.style.boxShadow='none'; this.style.borderColor='rgb(var(--c-gray-200))';">
 
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 15px;">
-                            @if($editingId === $classroom->id)
-                                <form wire:submit="updateClassroom" style="flex: 1; min-width: 0;">
-                                    <div style="display: flex; gap: 6px;">
-                                        <input type="text" wire:model="editingTitle" autofocus
-                                               wire:keydown.escape="cancelEditing"
-                                               style="flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid rgb(var(--c-indigo-300)); font-size: 14px; font-weight: 700; outline: none;">
-                                        <button type="submit" title="Save" style="background: #2563EB; border: none; color: white; border-radius: 6px; padding: 0 10px; cursor: pointer; font-size: 12px; font-weight: 600;">Save</button>
-                                        <button type="button" wire:click="cancelEditing" title="Cancel" style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); color: rgb(var(--c-gray-600)); border-radius: 6px; padding: 0 10px; cursor: pointer; font-size: 12px; font-weight: 600;">Cancel</button>
-                                    </div>
-                                    @error('editingTitle') <span style="color: rgb(var(--c-red-500)); font-size: 11px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
-                                </form>
-                            @else
                             <a href="{{ route('classes.show', $classroom->id) }}" wire:navigate style="text-decoration: none; flex: 1; min-width: 0;">
                                 <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: rgb(var(--c-gray-900));">{{ $classroom->title }}</h3>
                             </a>
@@ -460,7 +456,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <span class="badge" style="background-color: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-600)); border: 1px solid rgb(var(--c-gray-200));">Private</span>
                                 @endif
                                 <button type="button" wire:click="startEditing({{ $classroom->id }})"
-                                        title="Rename class"
+                                        title="Edit class"
                                         style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px; line-height: 0; opacity: 0.6; transition: opacity 0.2s;"
                                         onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -477,7 +473,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     </svg>
                                 </button>
                             </div>
-                            @endif
                         </div>
 
                         <a href="{{ route('classes.show', $classroom->id) }}" wire:navigate style="display: flex; text-decoration: none; align-items: center; gap: 16px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgb(var(--c-gray-100));">
@@ -499,4 +494,8 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
     </div>
+
+    @if($editingId)
+        <x-class-edit-modal title="editingTitle" type="editingIsPublic" :is-public="$editingIsPublic" save="updateClassroom" cancel="cancelEditing" />
+    @endif
 </div>

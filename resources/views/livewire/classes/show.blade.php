@@ -16,8 +16,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public string $inviteInput = '';
 
-    /** Inline edit of the class title. */
-    public bool $editingTitle = false;
+    /** Whether the Edit class dialog is open. */
+    public bool $editingClass = false;
+
+    /** Draft class type in the Edit class dialog: true for public. */
+    public bool $isPublic = false;
 
     /** The course whose per-person roster is expanded, if any. */
     public ?int $rosterCourseId = null;
@@ -33,32 +36,49 @@ new #[Layout('layouts.app')] class extends Component {
         $this->title = $classroom->title;
     }
 
-    public function startEditingTitle(): void
-    {
-        $this->title = $this->classroom->title;
-        $this->resetValidation('title');
-        $this->editingTitle = true;
-    }
-
-    public function cancelEditingTitle(): void
-    {
-        $this->title = $this->classroom->title;
-        $this->resetValidation('title');
-        $this->editingTitle = false;
-    }
-
-    /** Rename the class. */
-    public function updateTitle(): void
+    public function startEditingClass(): void
     {
         abort_unless($this->classroom->isAdministeredBy(auth()->user()), 403, 'You do not manage this class.');
 
-        $this->validateOnly('title');
-
-        $this->classroom->update(['title' => trim($this->title)]);
         $this->title = $this->classroom->title;
-        $this->editingTitle = false;
+        $this->isPublic = (bool) $this->classroom->is_public;
+        $this->resetValidation(['title', 'isPublic']);
+        $this->editingClass = true;
+    }
 
-        session()->flash('success_visibility', 'Class name updated.');
+    public function cancelEditingClass(): void
+    {
+        $this->title = $this->classroom->title;
+        $this->isPublic = (bool) $this->classroom->is_public;
+        $this->resetValidation(['title', 'isPublic']);
+        $this->editingClass = false;
+    }
+
+    /** Save the class name and type together. */
+    public function updateClass(): void
+    {
+        abort_unless($this->classroom->isAdministeredBy(auth()->user()), 403, 'You do not manage this class.');
+
+        $this->validate([
+            'title' => 'required|string|max:255',
+            'isPublic' => 'boolean',
+        ]);
+
+        $typeChanged = (bool) $this->classroom->is_public !== $this->isPublic;
+
+        $this->classroom->update([
+            'title' => trim($this->title),
+            'is_public' => $this->isPublic,
+        ]);
+
+        $this->title = $this->classroom->title;
+        $this->editingClass = false;
+
+        session()->flash('success_visibility', match (true) {
+            $typeChanged && $this->isPublic => 'Class saved. It is now public: anyone can find and join it.',
+            $typeChanged => 'Class saved. It is now private: only people you invite can join.',
+            default => 'Class saved.',
+        });
     }
 
     #[Computed]
@@ -319,19 +339,6 @@ new #[Layout('layouts.app')] class extends Component {
         session()->flash('success_course', 'Course removed successfully.');
     }
 
-    /** Public classes are searchable and joinable by anyone under Discover. */
-    public function toggleVisibility()
-    {
-        abort_unless($this->classroom->isAdministeredBy(auth()->user()), 403, 'You do not manage this class.');
-
-        $this->classroom->is_public = ! $this->classroom->is_public;
-        $this->classroom->save();
-
-        session()->flash('success_visibility', $this->classroom->is_public
-            ? 'Class is now public — anyone can find and join it.'
-            : 'Class is now private — only people you add can join.');
-    }
-
     /** Soft delete the class; attendees and courses stay attached. */
     public function deleteClassroom()
     {
@@ -357,29 +364,20 @@ new #[Layout('layouts.app')] class extends Component {
         </a>
         <div style="display: flex; justify-content: space-between; align-items: flex-end;">
             <div>
-                @if($editingTitle)
-                    <form wire:submit="updateTitle" style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
-                        <div>
-                            <input type="text" wire:model="title" autofocus
-                                   wire:keydown.escape="cancelEditingTitle"
-                                   style="font-size: 24px; font-weight: 800; color: rgb(var(--c-gray-900)); padding: 4px 8px; border: 1px solid rgb(var(--c-indigo-300)); border-radius: 6px; outline: none; min-width: 320px;">
-                            @error('title') <span style="display: block; color: rgb(var(--c-red-500)); font-size: 12px; font-weight: 500; margin-top: 4px;">{{ $message }}</span> @enderror
-                        </div>
-                        <button type="submit" class="btn-solve" style="background-color: #4F46E5; padding: 8px 14px; font-size: 13px;">Save</button>
-                        <button type="button" wire:click="cancelEditingTitle" style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); color: rgb(var(--c-gray-600)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;">Cancel</button>
-                    </form>
-                @else
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                        <h1 style="margin: 0; font-size: 28px; font-weight: 800; color: rgb(var(--c-gray-900));">{{ $classroom->title }}</h1>
-                        <button type="button" wire:click="startEditingTitle" title="Rename class"
-                                style="background: none; border: none; cursor: pointer; color: rgb(var(--c-gray-500)); padding: 4px; line-height: 0; opacity: 0.6; transition: opacity 0.2s;"
-                                onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
-                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                            </svg>
-                        </button>
-                    </div>
-                @endif
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <h1 style="margin: 0; font-size: 28px; font-weight: 800; color: rgb(var(--c-gray-900));">{{ $classroom->title }}</h1>
+                    @if($classroom->is_public)
+                        <span class="badge" title="Anyone can find and join this class" style="display: inline-flex; align-items: center; gap: 5px; background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-700)); border: 1px solid rgb(var(--c-emerald-200));">
+                            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18a15 15 0 010-18z"></path></svg>
+                            Public
+                        </span>
+                    @else
+                        <span class="badge" title="Only people you invite can join" style="display: inline-flex; align-items: center; gap: 5px; background-color: rgb(var(--c-gray-100)); color: rgb(var(--c-gray-600)); border: 1px solid rgb(var(--c-gray-200));">
+                            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            Private
+                        </span>
+                    @endif
+                </div>
                 <div style="display: flex; gap: 15px; font-size: 13px; color: rgb(var(--c-gray-500)); align-items: center;">
                     <span style="display: flex; align-items: center; gap: 6px;">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -396,24 +394,13 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 12px;">
-                <button type="button" wire:click="toggleVisibility"
-                        title="{{ $classroom->is_public ? 'Make this class private' : 'Make this class public' }}"
-                        class="badge"
-                        style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; padding: 6px 12px;
-                               background-color: {{ $classroom->is_public ? 'rgb(var(--c-emerald-50))' : 'rgb(var(--c-gray-100))' }};
-                               color: {{ $classroom->is_public ? 'rgb(var(--c-emerald-700))' : 'rgb(var(--c-gray-600))' }};
-                               border: 1px solid {{ $classroom->is_public ? 'rgb(var(--c-emerald-200))' : 'rgb(var(--c-gray-200))' }};">
-                    @if($classroom->is_public)
-                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18a15 15 0 010-18z"></path>
-                        </svg>
-                        Public Class
-                    @else
-                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                        </svg>
-                        Private Class
-                    @endif
+                <button type="button" wire:click="startEditingClass"
+                        style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); color: rgb(var(--c-gray-700)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;"
+                        onmouseover="this.style.backgroundColor='rgb(var(--c-gray-50))'" onmouseout="this.style.backgroundColor='rgb(var(--c-white))'">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    Edit class
                 </button>
                 <button type="button" wire:click="deleteClassroom"
                         wire:confirm="Delete &quot;{{ $classroom->title }}&quot;? Attendees will lose access to its courses."
@@ -427,6 +414,10 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </div>
+
+    @if($editingClass)
+        <x-class-edit-modal title="title" type="isPublic" :is-public="$isPublic" save="updateClass" cancel="cancelEditingClass" />
+    @endif
 
     @if (session('success_visibility'))
         <div style="margin: 20px 40px -20px; background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-800)); padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid rgb(var(--c-emerald-200));">

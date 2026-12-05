@@ -105,12 +105,14 @@ it('lets the admin flip a class between public and private', function () {
 
     Livewire::actingAs($seeker)->test('classes.index')->set('tab', 'discover')->assertDontSee('Open Physics');
 
-    Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])->call('toggleVisibility');
+    Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
+        ->call('startEditingClass')->set('isPublic', true)->call('updateClass');
     expect($classroom->fresh()->is_public)->toBeTrue();
 
     Livewire::actingAs($seeker)->test('classes.index')->set('tab', 'discover')->assertSee('Open Physics');
 
-    Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])->call('toggleVisibility');
+    Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
+        ->call('startEditingClass')->set('isPublic', false)->call('updateClass');
     expect($classroom->fresh()->is_public)->toBeFalse();
 });
 

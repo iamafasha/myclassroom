@@ -33,14 +33,63 @@ it('renames a class from its management page', function () {
     ['admin' => $admin, 'classroom' => $classroom] = seedEditableClassroom();
 
     Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
-        ->call('startEditingTitle')
-        ->assertSet('editingTitle', true)
+        ->call('startEditingClass')
+        ->assertSet('editingClass', true)
         ->set('title', 'New Title')
-        ->call('updateTitle')
+        ->call('updateClass')
         ->assertHasNoErrors()
-        ->assertSet('editingTitle', false);
+        ->assertSet('editingClass', false);
 
     expect($classroom->refresh()->title)->toBe('New Title');
+});
+
+it('changes the name and type of a class from the list', function () {
+    ['admin' => $admin, 'classroom' => $classroom] = seedEditableClassroom();
+
+    Livewire::actingAs($admin)->test('classes.index')
+        ->call('startEditing', $classroom->id)
+        ->assertSet('editingIsPublic', false)
+        ->assertSee('Class type')
+        ->set('editingTitle', 'Open Class')
+        ->set('editingIsPublic', true)
+        ->call('updateClassroom')
+        ->assertHasNoErrors()
+        ->assertSet('editingId', null);
+
+    $classroom->refresh();
+    expect($classroom->title)->toBe('Open Class')
+        ->and($classroom->is_public)->toBeTrue();
+});
+
+it('changes the type of a class from its management page', function () {
+    ['admin' => $admin, 'classroom' => $classroom] = seedEditableClassroom();
+    $classroom->update(['is_public' => true]);
+
+    Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
+        ->call('startEditingClass')
+        ->assertSet('isPublic', true)
+        ->set('isPublic', false)
+        ->call('updateClass')
+        ->assertHasNoErrors();
+
+    expect($classroom->refresh()->is_public)->toBeFalse();
+});
+
+it('discards unsaved changes when the edit dialog is cancelled', function () {
+    ['admin' => $admin, 'classroom' => $classroom] = seedEditableClassroom();
+
+    Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
+        ->call('startEditingClass')
+        ->set('title', 'Never Saved')
+        ->set('isPublic', true)
+        ->call('cancelEditingClass')
+        ->assertSet('editingClass', false)
+        ->assertSet('title', 'Original Name')
+        ->assertSet('isPublic', false);
+
+    $classroom->refresh();
+    expect($classroom->title)->toBe('Original Name')
+        ->and($classroom->is_public)->toBeFalse();
 });
 
 it('rejects a blank class title', function () {
