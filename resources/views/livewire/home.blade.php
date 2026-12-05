@@ -81,6 +81,34 @@ new #[Layout('layouts.app')] class extends Component
             ->get();
     }
 
+    /**
+     * How far through each class the user is, keyed by classroom id: lessons finished out
+     * of every lesson in the class's courses this person can reach. One query for the picker.
+     */
+    #[Computed]
+    public function classroomPercents()
+    {
+        $classIds = $this->classrooms->pluck('id');
+        $visibleCourseIds = Course::visibleTo(auth()->user())->pluck('courses.id');
+
+        if ($classIds->isEmpty() || $visibleCourseIds->isEmpty()) {
+            return collect();
+        }
+
+        return ModuleContent::query()
+            ->join('modules', 'modules.id', '=', 'module_contents.module_id')
+            ->join('classroom_course', 'classroom_course.course_id', '=', 'modules.course_id')
+            ->leftJoin('module_content_user', $this->myProgressJoin())
+            ->whereIn('classroom_course.classroom_id', $classIds)
+            ->whereIn('modules.course_id', $visibleCourseIds)
+            ->groupBy('classroom_course.classroom_id')
+            ->selectRaw('classroom_course.classroom_id, count(*) as total, count(module_content_user.completed_at) as done')
+            ->get()
+            ->mapWithKeys(fn ($row) => [
+                $row->classroom_id => $row->total > 0 ? (int) round($row->done / $row->total * 100) : 0,
+            ]);
+    }
+
     #[Computed]
     public function currentClassroom()
     {
@@ -784,7 +812,11 @@ new #[Layout('layouts.app')] class extends Component
                             <button type="button" class="class-picker-option {{ $classroomId === $classroom->id ? 'selected' : '' }}"
                                     wire:click="selectClassroom({{ $classroom->id }})" @click="open = false">
                                 {{ $classroom->title }}
-                                <span class="class-picker-hint">{{ $classroom->isAdministeredBy(auth()->user()) ? 'You teach' : 'Attending' }}</span>
+                                @if($classroom->isAdministeredBy(auth()->user()))
+                                    <span class="class-picker-hint">You teach</span>
+                                @else
+                                    <span class="class-picker-hint">{{ $this->classroomPercents->get($classroom->id, 0) }}% complete</span>
+                                @endif
                             </button>
                         @endforeach
                     </div>
