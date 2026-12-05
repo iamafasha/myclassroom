@@ -6,10 +6,14 @@
     <x-pdf-viewer-engine /> and drive it through window.createPdfViewer().
 --}}
 @once
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    {{-- Self-hosted pdf.js (public/vendor/pdfjs/<version>). The path is versioned, so it is
+         served with immutable long-lived cache headers (see public/vendor/pdfjs/.htaccess). To upgrade,
+         drop the new build in a new version folder and bump $pdfjsBase. --}}
+    @php($pdfjsBase = asset('vendor/pdfjs/3.11.174'))
+    <script src="{{ $pdfjsBase }}/pdf.min.js"></script>
     <script>
         if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            pdfjsLib.GlobalWorkerOptions.workerSrc = @js($pdfjsBase . '/pdf.worker.min.js');
         }
 
         (function () {
