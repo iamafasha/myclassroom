@@ -91,6 +91,8 @@ new #[Layout('layouts.app')] class extends Component
 
     public function submitExercise($pivotId)
     {
+        $this->authorizeUnlocked();
+
         $pivot = \App\Models\ContentModuleContent::where('module_content_id', $this->moduleContent->id)
             ->whereKey($pivotId)
             ->whereNull('removed_at')
@@ -301,7 +303,37 @@ new #[Layout('layouts.app')] class extends Component
     /** Ticks the lesson done (or undoes it) in place, so a playing video or open PDF carries on. */
     public function toggleComplete()
     {
+        $this->authorizeUnlocked();
+
         $this->moduleContent->toggleCompletedFor(auth()->user());
+    }
+
+    /** Behind the paywall for the reader: the page shows how to unlock it instead of the blocks. */
+    #[\Livewire\Attributes\Computed]
+    public function isLocked(): bool
+    {
+        return $this->moduleContent->isLockedFor(auth()->user());
+    }
+
+    /** The paid classes the reader can buy this lesson's course through. */
+    #[\Livewire\Attributes\Computed]
+    public function unlockClassrooms()
+    {
+        return $this->moduleContent->module->course->classroomsToUnlockFor(auth()->user());
+    }
+
+    private function authorizeUnlocked(): void
+    {
+        abort_if($this->isLocked, 403, 'This lesson is locked.');
+    }
+
+    /** Owner only: let people in a paid class open this lesson before paying. */
+    public function toggleFreePreview(): void
+    {
+        $this->authorizeManage();
+
+        $this->moduleContent->is_free_preview = ! $this->moduleContent->is_free_preview;
+        $this->moduleContent->save();
     }
 
     public function deleteModuleContent()
@@ -318,8 +350,8 @@ new #[Layout('layouts.app')] class extends Component
         $this->moduleContent->delete();
 
         return $module
-            ? redirect()->route('course.module.show', ['courseId' => $module->course_id, 'moduleId' => $module->id])
-            : redirect()->route('home');
+            ? redirect()->to($module->url())
+            : redirect()->route('dashboard');
     }
 
     /**
@@ -821,7 +853,7 @@ new #[Layout('layouts.app')] class extends Component
             @php
                 $module = $moduleContent->module;
                 $course = $module ? $module->course : null;
-                $backUrl = ($course && $module) ? route('course.module.show', ['courseId' => $course->id, 'moduleId' => $module->id]) : route('home');
+                $backUrl = ($course && $module) ? $module->url() : route('dashboard');
             @endphp
             <a href="{{ $backUrl }}" wire:navigate style="color: rgb(var(--c-indigo-600)); text-decoration: none; font-weight: 500; display: inline-block; margin-bottom: 15px;">&larr; Back to Dashboard</a>
             @if($module?->title)
@@ -838,6 +870,25 @@ new #[Layout('layouts.app')] class extends Component
                     </button>
                 @endif
             </div>
+            @if($this->canManage)
+                {{-- Only matters in a paid class: everyone else already sees every lesson. --}}
+                <button type="button" wire:click="toggleFreePreview" wire:loading.attr="disabled" wire:target="toggleFreePreview"
+                        aria-pressed="{{ $moduleContent->is_free_preview ? 'true' : 'false' }}"
+                        title="In a paid class, people can open free preview lessons before paying."
+                        style="margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 600; border-radius: 9999px; padding: 3px 10px; cursor: pointer;
+                               border: 1px solid {{ $moduleContent->is_free_preview ? 'rgb(var(--c-emerald-200))' : 'rgb(var(--c-gray-300))' }};
+                               background: {{ $moduleContent->is_free_preview ? 'rgb(var(--c-emerald-50))' : 'rgb(var(--c-white))' }};
+                               color: {{ $moduleContent->is_free_preview ? 'rgb(var(--c-emerald-600))' : 'rgb(var(--c-gray-600))' }};">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        @if($moduleContent->is_free_preview)
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 017.9-1M6 11h12a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2z" />
+                        @else
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        @endif
+                    </svg>
+                    {{ $moduleContent->is_free_preview ? 'Free preview' : 'Paid lesson' }}
+                </button>
+            @endif
             @if($moduleContent->study_at)
                 <div x-show="!editingDetails">
                 <div style="margin-top: 8px; font-size: 0.8125rem; color: rgb(var(--c-indigo-700)); background: rgb(var(--c-indigo-50)); border: 1px solid rgb(var(--c-indigo-200)); border-radius: 9999px; padding: 3px 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;"
@@ -922,6 +973,16 @@ new #[Layout('layouts.app')] class extends Component
         @endif
     </div>
 
+    @if(session('payment_status'))
+        <div role="status" style="margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); color: rgb(var(--c-emerald-700)); font-size: 14px;">{{ session('payment_status') }}</div>
+    @endif
+    @if(session('payment_error'))
+        <div role="alert" style="margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: rgb(var(--c-red-50)); border: 1px solid rgb(var(--c-red-200)); color: rgb(var(--c-red-700)); font-size: 14px;">{{ session('payment_error') }}</div>
+    @endif
+
+    @if($this->isLocked)
+        <x-paywall :classrooms="$this->unlockClassrooms" :back="'/' . request()->path()" />
+    @else
     <div class="content-card" style="margin-top: 20px;  display: block;">
         @php
             if (!function_exists('timeToSeconds')) {
@@ -2156,6 +2217,8 @@ new #[Layout('layouts.app')] class extends Component
             @endif
         </div>
     </div>
+
+    @endif
 
     @if($this->scoringPivot)
         @php

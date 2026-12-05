@@ -152,7 +152,7 @@ it('lets an invited person finish their account and keeps their class', function
         ->set('password_confirmation', 'a-good-password')
         ->call('register')
         ->assertHasNoErrors()
-        ->assertRedirect(route('home', absolute: false));
+        ->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticated();
 

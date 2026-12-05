@@ -6,7 +6,34 @@ use Illuminate\Database\Eloquent\Model;
 
 class Module extends Model
 {
+    use Concerns\RemembersOldSlugs;
+
     protected $guarded = [];
+
+    /** Module slugs are only unique within their course. */
+    public function slugScopeId(): int
+    {
+        return (int) $this->course_id;
+    }
+
+    /** A slug from the title, unique within the course: "week-1", then "week-1-2". */
+    public static function uniqueSlugFor($courseId, string $title, $ignoreId = null): string
+    {
+        $base = \Illuminate\Support\Str::slug($title) ?: 'module';
+        $slug = $base;
+
+        for ($i = 2; self::where('course_id', $courseId)->where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists(); $i++) {
+            $slug = $base . '-' . $i;
+        }
+
+        return $slug;
+    }
+
+    /** This module in the course browser: /course/{course}/module/{module}. */
+    public function url(array $query = []): string
+    {
+        return route('course.module.show', ['courseSlug' => $this->course->slug, 'moduleSlug' => $this->slug] + $query);
+    }
 
     public function course()
     {

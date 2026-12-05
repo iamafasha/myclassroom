@@ -10,14 +10,116 @@ use App\Models\Course;
 
 class Classroom extends Model
 {
-    use SoftDeletes;
+    use Concerns\RemembersOldSlugs, SoftDeletes;
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Classroom $classroom) {
+            $classroom->slug ??= self::uniqueSlug((string) $classroom->title);
+        });
+    }
+
+    /** A slug from the title, unique across classes (soft-deleted ones included). */
+    public static function uniqueSlug(string $title, $ignoreId = null): string
+    {
+        $base = \Illuminate\Support\Str::slug($title) ?: 'class';
+        $slug = ctype_digit($base) ? 'class-' . $base : $base;
+        $root = $slug;
+
+        for ($i = 2; self::withTrashed()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists(); $i++) {
+            $slug = $root . '-' . $i;
+        }
+
+        return $slug;
+    }
+
+    /** URLs use the slug: /classes/open-physics. */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /** Old links (by id, or by a slug the class has since changed) keep working. */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        return $this->where('slug', $value)->first()
+            ?? (ctype_digit((string) $value) ? $this->whereKey($value)->first() : null)
+            ?? static::findByOldSlug((string) $value);
+    }
+
+    /**
+     * The class's one address, /classes/{slug}: the management page for its admin, the
+     * class itself for members, and its public page for everyone else.
+     */
+    public function url(): string
+    {
+        return route('classes.show', $this);
+    }
+
+    /**
+     * What kind of learning each class offers, read from what its courses contain:
+     * "Self paced" (or "Live classes"), then video, quizzes, exercises, mentor sessions,
+     * and "Free preview" for a paid class with preview lessons. Two queries for any
+     * number of classes.
+     *
+     * @return array<int, list<string>> labels keyed by class id
+     */
+    public static function featuresFor($classrooms): array
+    {
+        $classrooms = collect($classrooms)->keyBy('id');
+
+        if ($classrooms->isEmpty()) {
+            return [];
+        }
+
+        $lessons = fn () => \Illuminate\Support\Facades\DB::table('classroom_course as cc')
+            ->join('modules as m', 'm.course_id', '=', 'cc.course_id')
+            ->join('module_contents as mc', 'mc.module_id', '=', 'm.id')
+            ->whereIn('cc.classroom_id', $classrooms->keys());
+
+        $blocks = $lessons()
+            ->join('content_module_content as cmc', 'cmc.module_content_id', '=', 'mc.id')
+            ->join('contents as c', 'c.id', '=', 'cmc.content_id')
+            ->whereNull('cmc.removed_at')
+            ->groupBy('cc.classroom_id', 'c.contentable_type')
+            ->selectRaw('cc.classroom_id, c.contentable_type, max(case when cmc.is_exercise then 1 else 0 end) as has_exercise')
+            ->get()
+            ->groupBy('classroom_id');
+
+        $withPreviews = $lessons()->where('mc.is_free_preview', true)->distinct()->pluck('cc.classroom_id')->flip();
+
+        return $classrooms->map(function (Classroom $classroom, $id) use ($blocks, $withPreviews) {
+            $rows = $blocks->get($id, collect());
+            $has = fn (string $class) => $rows->contains('contentable_type', $class);
+
+            return array_values(array_filter([
+                $has(LiveClassContent::class) ? 'Live classes' : 'Self paced',
+                $has(VideoContent::class) ? 'Video lessons' : null,
+                $has(QuizContent::class) ? 'Quizzes' : null,
+                $rows->contains(fn ($row) => (int) $row->has_exercise === 1) ? 'Exercises' : null,
+                $has(SessionContent::class) ? 'Mentor sessions' : null,
+                $classroom->isPaid() && $withPreviews->has($id) ? 'Free preview' : null,
+            ]));
+        })->all();
+    }
+
+    /** Public classes, the ones anyone may find and join. */
+    public function scopeListed($query)
+    {
+        return $query->where('is_public', true);
+    }
 
     protected function casts(): array
     {
         return [
             'is_public' => 'boolean',
+            'price' => 'decimal:2',
         ];
     }
 
@@ -28,7 +130,108 @@ class Classroom extends Model
 
     public function users()
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class)->withPivot('unlocked_at')->withTimestamps();
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** A class with a price: members see only the free preview lessons until they pay. */
+    public function isPaid(): bool
+    {
+        return $this->price !== null && (float) $this->price > 0;
+    }
+
+    /** "KES 2,500" or "USD 19.99"; whole amounts drop the cents. */
+    public function priceLabel(): ?string
+    {
+        if (! $this->isPaid()) {
+            return null;
+        }
+
+        $amount = (float) $this->price;
+        $decimals = floor($amount) == $amount ? 0 : 2;
+
+        return $this->currency . ' ' . number_format($amount, $decimals);
+    }
+
+    /**
+     * Sets or clears the price. Turning a free class into a paid one keeps everyone
+     * already in it unlocked: they joined for free and don't lose what they had.
+     */
+    public function setPrice($price, ?string $currency = null): void
+    {
+        $price = $price === null || $price === '' || (float) $price <= 0 ? null : round((float) $price, 2);
+        $wasPaid = $this->isPaid();
+
+        $this->price = $price;
+        $this->currency = $price === null ? null : strtoupper($currency ?: config('payments.currency'));
+        $this->save();
+
+        if (! $wasPaid && $this->isPaid()) {
+            $this->users()->newPivotStatement()
+                ->where('classroom_id', $this->id)
+                ->whereNull('unlocked_at')
+                ->update(['unlocked_at' => now()]);
+        }
+    }
+
+    /**
+     * Whether the user gets every lesson, not just the previews: always in a free
+     * class, always for the admin, otherwise once they've paid or been invited.
+     */
+    public function hasUnlocked($user): bool
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+
+        if (! $this->isPaid() || $this->isAdministeredBy($userId)) {
+            return true;
+        }
+
+        return $this->users()
+            ->where('users.id', $userId)
+            ->whereNotNull('classroom_user.unlocked_at')
+            ->exists();
+    }
+
+    /**
+     * Joins the class on one's own (a public class from Discover). In a paid class that
+     * starts as a preview, unless they paid before, left, and are coming back.
+     */
+    public function join($user): void
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+
+        if ($this->hasMember($userId)) {
+            return;
+        }
+
+        $paidBefore = $this->payments()
+            ->where('user_id', $userId)
+            ->where('status', Payment::SUCCESSFUL)
+            ->exists();
+
+        $this->users()->attach($userId, ['unlocked_at' => $paidBefore ? now() : null]);
+    }
+
+    /** Gives full access, joining the class first if needed. Keeps the first unlock time. */
+    public function unlockFor($user): void
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+
+        if (! $this->hasMember($userId)) {
+            $this->users()->attach($userId, ['unlocked_at' => now()]);
+
+            return;
+        }
+
+        $this->users()->newPivotStatement()
+            ->where('classroom_id', $this->id)
+            ->where('user_id', $userId)
+            ->whereNull('unlocked_at')
+            ->update(['unlocked_at' => now(), 'updated_at' => now()]);
     }
 
     /** In the order the manager arranged them, not alphabetically. */
@@ -277,11 +480,18 @@ class Classroom extends Model
             $isNew = true;
         }
 
-        if ($this->isAdministeredBy($user) || $this->hasMember($user)) {
+        if ($this->isAdministeredBy($user)) {
             return ['user' => $user, 'status' => 'already'];
         }
 
-        $this->users()->attach($user->id);
+        // An invitation is a seat: someone previewing a paid class is unlocked by it.
+        if ($this->hasMember($user)) {
+            $this->unlockFor($user);
+
+            return ['user' => $user, 'status' => 'already'];
+        }
+
+        $this->users()->attach($user->id, ['unlocked_at' => now()]);
 
         $user->notify(new ClassroomInvitation($this, $invitedBy));
 
@@ -315,9 +525,15 @@ class Classroom extends Model
             return $query;
         }
 
-        return $query->where(function ($q) use ($term) {
-            $q->where('title', 'like', '%' . $term . '%')
-                ->orWhereHas('admin', fn ($a) => $a->where('name', 'like', '%' . $term . '%'));
+        $like = '%' . $term . '%';
+
+        // A class is found by its own name and description, its teacher, or what it teaches.
+        return $query->where(function ($q) use ($like) {
+            $q->where('classrooms.title', 'like', $like)
+                ->orWhere('classrooms.description', 'like', $like)
+                ->orWhereHas('admin', fn ($a) => $a->where('name', 'like', $like))
+                ->orWhereHas('courses', fn ($c) => $c->where('courses.title', 'like', $like)
+                    ->orWhere('courses.description', 'like', $like));
         });
     }
 }

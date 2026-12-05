@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Payment providers call this server to server, with no session or CSRF token.
+        $middleware->validateCsrfTokens(except: ['webhooks/payments/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

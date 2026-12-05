@@ -16,7 +16,12 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 new #[Layout('layouts.app')] class extends Component {
-    use WithPagination;
+    use WithPagination, \Livewire\WithFileUploads;
+
+    /** Thumbnail picked in the create form, and in the edit form (with "remove the saved one"). */
+    public $thumbnail = null;
+    public $editThumbnail = null;
+    public bool $removeEditThumbnail = false;
 
     public string $search = '';
     public bool $showCreateForm = false;
@@ -24,7 +29,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required|string|max:255')]
     public string $title = '';
 
-    #[Validate('required|string|max:255|unique:courses,slug')]
+    /** Optional web address; empty makes it from the title. */
     public string $slug = '';
 
     /** Optional PDF whose bookmarks seed the course's modules and content. */
@@ -37,9 +42,15 @@ new #[Layout('layouts.app')] class extends Component {
     public string $editTitle = '';
     public string $editSlug = '';
 
-    public function updatedTitle($value)
+    /** Shown on the course's public page and in search results. */
+    public string $editDescription = '';
+
+    /** Keeps the web address in step with the title until someone types their own. */
+    public function updatingTitle($value)
     {
-        $this->slug = \Illuminate\Support\Str::slug($value);
+        if ($this->slug === '' || $this->slug === \App\Support\Slug::normalize($this->title)) {
+            $this->slug = \App\Support\Slug::normalize($value);
+        }
     }
 
     /** The creator's PDFs, in the shape the file picker renders. */
@@ -83,17 +94,38 @@ new #[Layout('layouts.app')] class extends Component {
             ->paginate(12);
     }
 
-    public function createCourse()
+    /** Tidies the typed web address and checks it, alongside the attribute rules. */
+    private function validateNewCourse(): void
     {
+        $this->slug = \App\Support\Slug::normalize($this->slug);
         $this->validate();
 
-        Course::create([
+        // Still the one made from the title: number it if taken rather than fail.
+        if ($this->slug === \App\Support\Slug::normalize($this->title)) {
+            $this->slug = Course::uniqueSlug($this->title);
+        }
+
+        $this->validate([
+            'slug' => \App\Support\Slug::rules('courses'),
+            'thumbnail' => Course::THUMBNAIL_RULES,
+        ], \App\Support\Slug::messages('slug') + ['thumbnail.image' => 'The thumbnail must be an image.', 'thumbnail.max' => 'The thumbnail must be 4 MB or smaller.']);
+    }
+
+    public function createCourse()
+    {
+        $this->validateNewCourse();
+
+        $course = Course::create([
             'title' => $this->title,
-            'slug'  => $this->slug,
+            'slug'  => $this->slug ?: Course::uniqueSlug($this->title),
             'created_by' => auth()->id(),
         ]);
 
-        $this->reset(['title', 'slug', 'showCreateForm', 'pdfImportFileId', 'pdfImportFileUrl', 'importStructure']);
+        if ($this->thumbnail) {
+            $course->replaceThumbnail($this->thumbnail);
+        }
+
+        $this->reset(['title', 'slug', 'thumbnail', 'showCreateForm', 'pdfImportFileId', 'pdfImportFileUrl', 'importStructure']);
         session()->flash('success', 'Course created successfully.');
     }
 
@@ -103,7 +135,7 @@ new #[Layout('layouts.app')] class extends Component {
      */
     public function createCourseFromPdf()
     {
-        $this->validate();
+        $this->validateNewCourse();
 
         $this->validate([
             'pdfImportFileId' => ['required', Rule::exists('files', 'id')->where('user_id', auth()->id())],
@@ -122,16 +154,20 @@ new #[Layout('layouts.app')] class extends Component {
 
         $course = DB::transaction(fn () => $this->buildCourseFromOutline($this->importStructure, $file));
 
-        $this->reset(['title', 'slug', 'showCreateForm', 'pdfImportFileId', 'pdfImportFileUrl', 'importStructure']);
+        if ($this->thumbnail) {
+            $course->replaceThumbnail($this->thumbnail);
+        }
 
-        return redirect()->route('course.show', $course->id);
+        $this->reset(['title', 'slug', 'thumbnail', 'showCreateForm', 'pdfImportFileId', 'pdfImportFileUrl', 'importStructure']);
+
+        return redirect()->to($course->url());
     }
 
     private function buildCourseFromOutline(array $structure, File $file): Course
     {
         $course = Course::create([
             'title' => $this->title,
-            'slug' => $this->slug,
+            'slug' => $this->slug ?: Course::uniqueSlug($this->title),
             'created_by' => auth()->id(),
         ]);
 
@@ -141,7 +177,7 @@ new #[Layout('layouts.app')] class extends Component {
             $module = Module::create([
                 'course_id' => $course->id,
                 'title' => $moduleData['title'],
-                'slug' => Str::slug($moduleData['title'] . '-' . Str::random(6)),
+                'slug' => Module::uniqueSlugFor($course->id, $moduleData['title']),
                 'sort_order' => $mi + 1,
             ]);
 
@@ -186,29 +222,49 @@ new #[Layout('layouts.app')] class extends Component {
         $this->editingCourseId = $course->id;
         $this->editTitle = $course->title;
         $this->editSlug = $course->slug;
+        $this->editDescription = (string) $course->description;
+        $this->reset(['editThumbnail', 'removeEditThumbnail']);
+    }
+
+    /** The course open in the edit form, for its saved thumbnail. */
+    #[Computed]
+    public function editingCourse(): ?Course
+    {
+        return $this->editingCourseId ? Course::managedBy(auth()->user())->find($this->editingCourseId) : null;
     }
 
     public function updateCourse()
     {
         $course = Course::managedBy(auth()->user())->findOrFail($this->editingCourseId);
 
+        $this->editSlug = \App\Support\Slug::normalize($this->editSlug);
+
         $this->validate([
             'editTitle' => 'required|string|max:255',
-            'editSlug'  => 'required|string|max:255|unique:courses,slug,' . $course->id,
-        ]);
+            'editSlug'  => \App\Support\Slug::rules('courses', $course->id),
+            'editDescription' => 'nullable|string|max:2000',
+            'editThumbnail' => Course::THUMBNAIL_RULES,
+        ], \App\Support\Slug::messages('editSlug') + ['editThumbnail.image' => 'The thumbnail must be an image.', 'editThumbnail.max' => 'The thumbnail must be 4 MB or smaller.']);
 
         $course->update([
             'title' => $this->editTitle,
-            'slug'  => $this->editSlug,
+            'slug'  => $this->editSlug ?: Course::uniqueSlug($this->editTitle, $course->id),
+            'description' => trim($this->editDescription) ?: null,
         ]);
 
-        $this->reset(['editingCourseId', 'editTitle', 'editSlug']);
+        if ($this->editThumbnail) {
+            $course->replaceThumbnail($this->editThumbnail);
+        } elseif ($this->removeEditThumbnail) {
+            $course->removeThumbnail();
+        }
+
+        $this->reset(['editingCourseId', 'editTitle', 'editSlug', 'editDescription', 'editThumbnail', 'removeEditThumbnail']);
         session()->flash('success', 'Course updated successfully.');
     }
 
     public function closeCreateForm()
     {
-        $this->reset(['title', 'slug', 'showCreateForm', 'pdfImportFileId', 'pdfImportFileUrl', 'importStructure']);
+        $this->reset(['title', 'slug', 'thumbnail', 'showCreateForm', 'pdfImportFileId', 'pdfImportFileUrl', 'importStructure']);
         $this->resetValidation();
     }
 
@@ -418,13 +474,9 @@ new #[Layout('layouts.app')] class extends Component {
                     @error('title') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Slug</label>
-                    <input wire:model="slug" type="text" placeholder="auto-generated-from-title"
-                           style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; color: rgb(var(--c-gray-500)); box-sizing: border-box;"
-                           onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'">
-                    @error('slug') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
-                </div>
+                <x-slug-field model="slug" id="new-course-slug" :prefix="url('/course') . '/'" />
+
+                <x-thumbnail-field model="thumbnail" :upload="$thumbnail" />
 
                 <div style="border-top: 1px solid rgb(var(--c-gray-100)); padding-top: 16px;">
                     <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 2px;">
@@ -516,12 +568,15 @@ new #[Layout('layouts.app')] class extends Component {
                     @error('editTitle') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
+                <x-slug-field model="editSlug" id="edit-course-slug" :prefix="url('/course') . '/'" editing />
+
+                <x-thumbnail-field model="editThumbnail" :upload="$editThumbnail" :current="$this->editingCourse?->thumbnailUrl()" remove="removeEditThumbnail" :removing="$removeEditThumbnail" />
+
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Slug</label>
-                    <input wire:model="editSlug" type="text"
-                           style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; color: rgb(var(--c-gray-500)); box-sizing: border-box;"
-                           onfocus="this.style.borderColor='rgb(var(--c-blue-600))'" onblur="this.style.borderColor='rgb(var(--c-gray-300))'">
-                    @error('editSlug') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
+                    <label for="edit-course-description" style="display: block; font-size: 13px; font-weight: 600; color: rgb(var(--c-gray-700)); margin-bottom: 6px;">Description</label>
+                    <textarea id="edit-course-description" wire:model="editDescription" rows="4" placeholder="What will people learn? Shown on the course's public page and in search results."
+                              style="width: 100%; padding: 11px 14px; border: 1px solid rgb(var(--c-gray-300)); border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box; resize: vertical; font-family: inherit; background: rgb(var(--c-white)); color: rgb(var(--c-gray-900));"></textarea>
+                    @error('editDescription') <span style="color: rgb(var(--c-red-500)); font-size: 12px; display: block; margin-top: 4px;">{{ $message }}</span> @enderror
                 </div>
 
                 <div style="display: flex; gap: 12px; margin-top: 6px;">
@@ -564,6 +619,11 @@ new #[Layout('layouts.app')] class extends Component {
                          onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.08)'; this.style.borderColor='rgb(var(--c-blue-200))'"
                          onmouseout="this.style.boxShadow='none'; this.style.borderColor='rgb(var(--c-gray-200))'">
 
+                        @if($course->thumbnailUrl())
+                            <img src="{{ $course->thumbnailUrl() }}" alt="" loading="lazy"
+                                 style="display: block; width: calc(100% + 44px); margin: -22px -22px 0; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px 14px 0 0;">
+                        @endif
+
                         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                             <div style="width: 44px; height: 44px; border-radius: 11px; background: linear-gradient(135deg, rgb(var(--c-indigo-50)), rgb(var(--c-indigo-100))); display: flex; align-items: center; justify-content: center; color: rgb(var(--c-indigo-700));">
                                 <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -600,7 +660,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </svg>
                                 {{ $course->modules_count }} module(s)
                             </span>
-                            <a href="{{ route('course.show', $course->id) }}"
+                            <a href="{{ $course->url() }}"
                                style="font-size: 12px; font-weight: 600; color: rgb(var(--c-blue-600)); text-decoration: none; display: flex; align-items: center; gap: 4px;">
                                 View
                                 <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">

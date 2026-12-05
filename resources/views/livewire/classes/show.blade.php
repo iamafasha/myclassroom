@@ -16,11 +16,23 @@ new #[Layout('layouts.app')] class extends Component {
 
     public string $inviteInput = '';
 
-    /** Whether the Edit class dialog is open. */
-    public bool $editingClass = false;
+    /** Which tab of the class page is showing: the roster and courses, or the class settings. */
+    #[\Livewire\Attributes\Url(except: 'overview')]
+    public string $tab = 'overview';
 
     /** Draft class type in the Edit class dialog: true for public. */
     public bool $isPublic = false;
+
+    /** Draft public description in the Edit class dialog. */
+    public string $description = '';
+
+    /** Draft web address in the Edit class dialog; empty makes it from the title. */
+    public string $slug = '';
+
+    /** Draft price in the Edit class dialog; empty for a free class. */
+    public string $price = '';
+
+    public string $currency = '';
 
     /** The course whose per-person roster is expanded, if any. */
     public ?int $rosterCourseId = null;
@@ -28,12 +40,51 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required|string|max:255')]
     public string $title = '';
 
+    /**
+     * The class's one address. Its admin manages it here; a member is taken into the
+     * class; anyone else sees its public page if it is public.
+     */
     public function mount(Classroom $classroom)
     {
-        abort_unless($classroom->admin_id === auth()->id(), 403, 'You do not manage this class.');
+        // Reached by its id or an old slug: move, for good, to its current address.
+        $asked = request()->route()?->originalParameter('classroom');
+        if ($asked !== null && $asked !== $classroom->slug && request()->route()->getName() === 'classes.show') {
+            abort(new \Illuminate\Http\RedirectResponse($classroom->url(), 301));
+        }
+
+        $user = auth()->user();
+
+        if (! $classroom->isAdministeredBy($user)) {
+            // Responses are built directly: inside a component, redirect() records a Livewire redirect.
+            if ($user && $classroom->hasMember($user)) {
+                abort(new \Illuminate\Http\RedirectResponse(route('browse', ['class' => $classroom->id])));
+            }
+
+            if ($classroom->is_public) {
+                abort(\App\Support\PublicClassPage::response($classroom));
+            }
+
+            if (! $user) {
+                session()->put('url.intended', request()->fullUrl());
+                abort(new \Illuminate\Http\RedirectResponse(route('login')));
+            }
+
+            abort(403, 'You do not manage this class.');
+        }
 
         $this->classroom = $classroom;
         $this->title = $classroom->title;
+        $this->isPublic = (bool) $classroom->is_public;
+        $this->fillPriceDraft();
+
+        if (! in_array($this->tab, ['overview', 'settings'], true)) {
+            $this->tab = 'overview';
+        }
+    }
+
+    public function showTab(string $tab): void
+    {
+        $tab === 'settings' ? $this->startEditingClass() : $this->tab = 'overview';
     }
 
     public function startEditingClass(): void
@@ -42,16 +93,25 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->title = $this->classroom->title;
         $this->isPublic = (bool) $this->classroom->is_public;
-        $this->resetValidation(['title', 'isPublic']);
-        $this->editingClass = true;
+        $this->fillPriceDraft();
+        $this->resetValidation(['title', 'isPublic', 'slug', 'description', 'price', 'currency']);
+        $this->tab = 'settings';
     }
 
     public function cancelEditingClass(): void
     {
         $this->title = $this->classroom->title;
         $this->isPublic = (bool) $this->classroom->is_public;
-        $this->resetValidation(['title', 'isPublic']);
-        $this->editingClass = false;
+        $this->fillPriceDraft();
+        $this->resetValidation(['title', 'isPublic', 'slug', 'description', 'price', 'currency']);
+    }
+
+    private function fillPriceDraft(): void
+    {
+        $this->description = (string) $this->classroom->description;
+        $this->slug = (string) $this->classroom->slug;
+        $this->price = $this->classroom->isPaid() ? (string) (float) $this->classroom->price : '';
+        $this->currency = $this->classroom->currency ?? config('payments.currency');
     }
 
     /** Save the class name and type together. */
@@ -59,26 +119,42 @@ new #[Layout('layouts.app')] class extends Component {
     {
         abort_unless($this->classroom->isAdministeredBy(auth()->user()), 403, 'You do not manage this class.');
 
+        $this->slug = \App\Support\Slug::normalize($this->slug);
+
         $this->validate([
             'title' => 'required|string|max:255',
             'isPublic' => 'boolean',
-        ]);
+            'slug' => \App\Support\Slug::rules('classrooms', $this->classroom->id),
+            'description' => 'nullable|string|max:2000',
+            'price' => 'nullable|numeric|min:0|max:9999999',
+            'currency' => ['nullable', \Illuminate\Validation\Rule::in(config('payments.currencies'))],
+        ], [
+            'price.numeric' => 'Enter the price as a number, or leave it empty for a free class.',
+        ] + \App\Support\Slug::messages('slug'));
 
         $typeChanged = (bool) $this->classroom->is_public !== $this->isPublic;
 
         $this->classroom->update([
             'title' => trim($this->title),
             'is_public' => $this->isPublic,
+            'description' => trim($this->description) ?: null,
+            'slug' => $this->slug ?: Classroom::uniqueSlug($this->title, $this->classroom->id),
         ]);
+        $slugChanged = $this->classroom->wasChanged('slug');
+        $this->classroom->setPrice($this->price, $this->currency);
 
         $this->title = $this->classroom->title;
-        $this->editingClass = false;
 
         session()->flash('success_visibility', match (true) {
             $typeChanged && $this->isPublic => 'Class saved. It is now public: anyone can find and join it.',
             $typeChanged => 'Class saved. It is now private: only people you invite can join.',
             default => 'Class saved.',
         });
+
+        // Move to the new address (the old one would redirect here anyway).
+        if ($slugChanged) {
+            $this->redirect($this->classroom->url() . '?tab=settings', navigate: true);
+        }
     }
 
     #[Computed]
@@ -303,7 +379,8 @@ new #[Layout('layouts.app')] class extends Component {
     public function addAttendee()
     {
         $this->validateOnly('attendee_id');
-        $this->classroom->users()->attach($this->attendee_id);
+        // Added by the admin: a seat, so a paid class is unlocked for them.
+        $this->classroom->unlockFor($this->attendee_id);
         $this->reset('attendee_id');
         session()->flash('success_attendee', 'Attendee added successfully.');
     }
@@ -393,31 +470,22 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                 </div>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <button type="button" wire:click="startEditingClass"
-                        style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-gray-300)); color: rgb(var(--c-gray-700)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;"
-                        onmouseover="this.style.backgroundColor='rgb(var(--c-gray-50))'" onmouseout="this.style.backgroundColor='rgb(var(--c-white))'">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                    </svg>
-                    Edit class
+        </div>
+
+        {{-- Tabs --}}
+        <div role="tablist" aria-label="Class sections" style="display: flex; gap: 4px; margin: 22px 0 -31px; overflow-x: auto;">
+            @foreach(['overview' => 'Overview', 'settings' => 'Settings'] as $key => $label)
+                <button type="button" role="tab" wire:click="showTab('{{ $key }}')" aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
+                        style="padding: 10px 16px; border: none; background: none; cursor: pointer; font-size: 14px; font-family: inherit; white-space: nowrap;
+                               font-weight: {{ $tab === $key ? '700' : '500' }};
+                               color: {{ $tab === $key ? 'rgb(var(--c-indigo-600))' : 'rgb(var(--c-gray-500))' }};
+                               border-bottom: 2px solid {{ $tab === $key ? 'rgb(var(--c-indigo-600))' : 'transparent' }};">
+                    {{ $label }}
                 </button>
-                <button type="button" wire:click="deleteClassroom"
-                        wire:confirm="Delete &quot;{{ $classroom->title }}&quot;? Attendees will lose access to its courses."
-                        style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-red-200)); color: rgb(var(--c-red-600)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;"
-                        onmouseover="this.style.backgroundColor='rgb(var(--c-red-50))'" onmouseout="this.style.backgroundColor='rgb(var(--c-white))'">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                    </svg>
-                    Delete Class
-                </button>
-            </div>
+            @endforeach
         </div>
     </div>
 
-    @if($editingClass)
-        <x-class-edit-modal title="title" type="isPublic" :is-public="$isPublic" save="updateClass" cancel="cancelEditingClass" />
-    @endif
 
     @if (session('success_visibility'))
         <div style="margin: 20px 40px -20px; background-color: rgb(var(--c-emerald-50)); color: rgb(var(--c-emerald-800)); padding: 12px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid rgb(var(--c-emerald-200));">
@@ -425,6 +493,26 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
+    @if($tab === 'settings')
+    <div style="padding: clamp(16px, 4vw, 40px); max-width: 44rem; width: 100%; display: grid; gap: 24px;">
+        <x-class-edit-modal inline title="title" type="isPublic" :is-public="$isPublic" description="description" slug="slug" price="price" currency="currency" save="updateClass" cancel="cancelEditingClass" />
+
+        <section aria-labelledby="danger-zone" style="background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-red-200)); border-radius: 12px; padding: clamp(18px, 3vw, 28px); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <h2 id="danger-zone" style="margin: 0 0 4px; font-size: 16px; font-weight: 700; color: rgb(var(--c-red-700));">Delete this class</h2>
+                <p style="margin: 0; font-size: 13px; color: rgb(var(--c-gray-500));">Attendees lose access to its courses. The courses themselves are kept.</p>
+            </div>
+            <button type="button" wire:click="deleteClassroom"
+                    wire:confirm="Delete &quot;{{ $classroom->title }}&quot;? Attendees will lose access to its courses."
+                    style="display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-white)); border: 1px solid rgb(var(--c-red-300)); color: rgb(var(--c-red-600)); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete class
+            </button>
+        </section>
+    </div>
+    @else
     <div style="padding: clamp(16px, 4vw, 40px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(20px, 4vw, 40px);">
         
         <!-- Attendees Section -->
@@ -510,7 +598,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: rgb(var(--c-gray-900));">Class Courses ({{ $this->classCourses->count() }})</h2>
-                <a href="{{ route('classes.courses.add', $classroom->id) }}" wire:navigate class="btn-solve" style="background-color: rgb(var(--c-emerald-500)); text-decoration: none; padding: 10px 18px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px;">
+                <a href="{{ route('classes.courses.add', $classroom) }}" wire:navigate class="btn-solve" style="background-color: rgb(var(--c-emerald-500)); text-decoration: none; padding: 10px 18px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px;">
                     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Add Course
                 </a>
@@ -567,7 +655,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         </svg>
                                         Learners
                                     </button>
-                                    <a href="{{ route('course.show', $course->id) }}" style="color: rgb(var(--c-indigo-600)); font-size: 12px; font-weight: 600; text-decoration: none;">View</a>
+                                    <a href="{{ $course->url() }}" style="color: rgb(var(--c-indigo-600)); font-size: 12px; font-weight: 600; text-decoration: none;">View</a>
                                     <button wire:click="removeCourse({{ $course->id }})" wire:confirm="Remove this course from the class? Everyone's completion marks for it here are cleared too." style="background: none; border: none; cursor: pointer; color: rgb(var(--c-red-500)); padding: 5px; opacity: 0.6; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
                                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -692,7 +780,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     @empty
                         <div style="text-align: center; padding: 30px; color: rgb(var(--c-gray-400)); font-size: 13px;">
-                            No courses added yet. <a href="{{ route('classes.courses.add', $classroom->id) }}" wire:navigate style="color: rgb(var(--c-emerald-500)); font-weight: 600;">Add one now →</a>
+                            No courses added yet. <a href="{{ route('classes.courses.add', $classroom) }}" wire:navigate style="color: rgb(var(--c-emerald-500)); font-weight: 600;">Add one now →</a>
                         </div>
                     @endforelse
                 </div>
@@ -700,4 +788,5 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
     </div>
+    @endif
 </div>

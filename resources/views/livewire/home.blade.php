@@ -1063,7 +1063,7 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
 
                     <div class="module-panel-foot">
-                        <a href="{{ route('course.module.show', ['courseId' => $module->course_id, 'moduleId' => $module->id]) }}" wire:navigate>
+                        <a href="{{ $module->url() }}" wire:navigate>
                             Open module →
                         </a>
                     </div>
@@ -1105,7 +1105,9 @@ new #[Layout('layouts.app')] class extends Component
         @else
             <div class="side-list">
                 @foreach($this->courseProgress as $row)
-                    <a class="side-row" href="{{ route('course.show', $row['course']->id) }}" wire:navigate>
+                    <a class="side-row" href="{{ $row['course']->url() }}" wire:navigate style="display: flex; gap: 12px; align-items: flex-start;">
+                        <x-course-thumb :course="$row['course']" :width="56" style="margin-top: 2px;" />
+                        <div style="flex: 1; min-width: 0;">
                         <div class="side-row-title">
                             {{ $row['course']->title }}
                             @if($row['signedOff'])
@@ -1118,6 +1120,7 @@ new #[Layout('layouts.app')] class extends Component
                         </div>
                         <div class="mini-track">
                             <div class="mini-value" style="width: {{ $row['percent'] }}%;"></div>
+                        </div>
                         </div>
                     </a>
                 @endforeach

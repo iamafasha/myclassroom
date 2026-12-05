@@ -46,7 +46,7 @@ function seedHome(array $labels = ['Intro', 'Deep Dive'], string $moduleTitle = 
 it('greets the user and points at the first unfinished lesson', function () {
     [$student, , , $lessons] = seedHome();
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Welcome Back')
         ->assertSee('Afasha')
@@ -59,7 +59,7 @@ it('skips lessons already completed', function () {
     [$student, , , $lessons] = seedHome();
     $lessons['Intro']->markCompletedFor($student);
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSee(route('content.show', $lessons['Deep Dive']->id), false);
 });
@@ -87,7 +87,7 @@ it('shows the module carousel with its progress and course', function () {
     [$student, , $module, $lessons] = seedHome();
     $lessons['Intro']->markCompletedFor($student);
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Frontend 1: Intro to HTML')
         ->assertSee('Frontend Track')
@@ -101,7 +101,7 @@ it('shows the most recent ended live class as the latest class', function () {
     addLiveClass($module, 'Running Session', now()->subMinutes(10));
     addLiveClass($module, 'Future Session', now()->addDays(2));
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['Your latest class', 'Recent Session', route('content.show', $recent->id)], false)
         ->assertDontSee('Older Session');
@@ -111,7 +111,7 @@ it('hides the latest class band when no live class has ended yet', function () {
     [$student, , $module] = seedHome();
     addLiveClass($module, 'Future Session', now()->addDays(2));
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('Your latest class');
 });
@@ -121,7 +121,7 @@ it('shows the class in progress as the upcoming class with a join button', funct
     addLiveClass($module, 'Running Session', now()->subMinutes(10), ['is_join_enabled' => true, 'join_link' => 'https://meet.example.com/abc']);
     addLiveClass($module, 'Future Session', now()->addDays(2));
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['Upcoming class :', 'Running Session', 'Live now', 'https://meet.example.com/abc'], false);
 });
@@ -130,7 +130,7 @@ it('shows the next scheduled class as the upcoming class without a join button w
     [$student, , $module] = seedHome();
     addLiveClass($module, 'Future Session', now()->addDays(2), ['is_join_enabled' => false, 'join_link' => 'https://meet.example.com/hidden']);
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['Upcoming class :', 'Future Session'], false)
         ->assertDontSee('https://meet.example.com/hidden');
@@ -141,7 +141,7 @@ it('lists later live classes in the side rail, leaving the next one to the upcom
     addLiveClass($module, 'Live Q&A Session', now()->addDays(2));
     addLiveClass($module, 'Revision Session', now()->addDays(4));
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['Upcoming class :', 'Live Q&amp;A Session', 'Coming up', 'Revision Session'], false)
         ->assertDontSee('Upcoming Class');
@@ -150,7 +150,7 @@ it('lists later live classes in the side rail, leaving the next one to the upcom
 it('shows no upcoming class when none is scheduled', function () {
     [$student] = seedHome();
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('Upcoming class :')
         ->assertDontSee('Coming up');
@@ -163,7 +163,7 @@ it('does not leak courses from classes the user is not in', function () {
     $hidden = Course::create(['title' => 'Secret Course', 'slug' => 'secret-course', 'created_by' => $stranger->id]);
     Module::create(['course_id' => $hidden->id, 'title' => 'Secret Module', 'slug' => 'secret-module', 'sort_order' => 1]);
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('Secret Course')
         ->assertDontSee('Secret Module');
@@ -172,7 +172,7 @@ it('does not leak courses from classes the user is not in', function () {
 it('shows an empty state for a user with no courses', function () {
     $loner = User::factory()->create();
 
-    $this->actingAs($loner)->get(route('home'))
+    $this->actingAs($loner)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Nothing to study yet')
         ->assertSee('You are not in any course yet.');
@@ -197,7 +197,7 @@ function seedSecondClass(User $student): array
 it('hides the class picker when the user is only in one class', function () {
     [$student] = seedHome();
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('All classes');
 });
@@ -206,7 +206,7 @@ it('offers a class picker once the user is in several classes', function () {
     [$student] = seedHome();
     seedSecondClass($student);
 
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('All classes')
         ->assertSee('Class H')
@@ -274,7 +274,7 @@ it('shows a pick-up card for each class the user is in', function () {
     }
 
     // Every class: one card each, labelled, and none for the class with nothing in it.
-    $this->actingAs($student)->get(route('home'))
+    $this->actingAs($student)->get(route('dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['Math Class', 'Algebra lesson'])
         ->assertSeeInOrder(['Physics Class', 'Motion lesson'])
@@ -310,7 +310,7 @@ it('reopens the class the user last opened', function () {
         ->assertSet('classroomId', $classes[1]->id);
 
     // Opening another class's dashboard makes that the one to come back to.
-    $this->actingAs($student->fresh())->get(route('dashboard', ['class' => $classes[0]->id]))->assertOk();
+    $this->actingAs($student->fresh())->get(route('browse', ['class' => $classes[0]->id]))->assertOk();
     expect($student->fresh()->last_classroom_id)->toBe($classes[0]->id);
 
     // "All classes" is remembered as a choice too.

@@ -35,7 +35,8 @@ it('lets only the class admin open class management pages', function () {
     $this->actingAs($owner)->get(route('classes.show', $classroom))->assertOk();
     $this->actingAs($owner)->get(route('classes.courses.add', $classroom))->assertOk();
 
-    $this->actingAs($mate)->get(route('classes.show', $classroom))->assertForbidden();
+    // A member opening the class address is taken into the class, not its management page.
+    $this->actingAs($mate)->get(route('classes.show', $classroom))->assertRedirect(route('browse', ['class' => $classroom->id]));
     $this->actingAs($mate)->get(route('classes.courses.add', $classroom))->assertForbidden();
 });
 
@@ -52,15 +53,15 @@ it('lists only the classes and courses a user owns', function () {
 it('blocks non-owners from adding modules and content', function () {
     ['owner' => $owner, 'mate' => $mate, 'course' => $course, 'moduleContent' => $moduleContent] = seedCourse();
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug])
         ->set('newModuleTitle', 'M2')->call('createModule');
     expect(Module::where('course_id', $course->id)->count())->toBe(2);
 
-    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseId' => $course->id])
+    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseSlug' => $course->slug])
         ->set('newModuleTitle', 'Sneaky')->call('createModule')->assertStatus(403);
     expect(Module::where('course_id', $course->id)->count())->toBe(2);
 
-    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseId' => $course->id])
+    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseSlug' => $course->slug])
         ->call('addContent')->assertStatus(403);
 
     $this->actingAs($mate)->get(route('content.create', $moduleContent->id))->assertForbidden();
@@ -71,22 +72,22 @@ it('blocks non-owners from sorting modules and content', function () {
     ['owner' => $owner, 'mate' => $mate, 'course' => $course, 'module' => $module, 'moduleContent' => $moduleContent, 'content' => $content] = seedCourse();
 
     foreach (['moveModuleUp', 'moveModuleDown'] as $method) {
-        Livewire::actingAs($mate)->test('classroom-dashboard', ['courseId' => $course->id])
+        Livewire::actingAs($mate)->test('classroom-dashboard', ['courseSlug' => $course->slug])
             ->call($method, $module->id)->assertStatus(403);
     }
 
     foreach (['moveContentUp', 'moveContentDown'] as $method) {
-        Livewire::actingAs($mate)->test('classroom-dashboard', ['courseId' => $course->id])
+        Livewire::actingAs($mate)->test('classroom-dashboard', ['courseSlug' => $course->slug])
             ->call($method, $moduleContent->id)->assertStatus(403);
     }
 
-    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseId' => $course->id])
+    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseSlug' => $course->slug])
         ->call('moveContentToModule', $moduleContent->id, $module->id)->assertStatus(403);
 
     Livewire::actingAs($mate)->test('content-show', ['moduleContent' => $moduleContent->id])
         ->call('moveContentItemUp', $content->id)->assertStatus(403);
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug])
         ->call('moveModuleUp', $module->id)->assertStatus(200);
 });
 
@@ -197,7 +198,7 @@ it('names the class a course belongs to in the course selector', function () {
     expect($course->classLabel())->toBe('Class A')
         ->and($loner->classLabel())->toBeNull();
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug])
         ->assertSee('in Class A');
 
     // Taught in two classes at once, both named.

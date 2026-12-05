@@ -56,17 +56,17 @@ it('shows a freshly invited member nothing as completed', function () {
         $lesson->markCompletedFor($owner);
     }
 
-    Livewire::actingAs($newcomer)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($newcomer)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->assertDontSee('Completed');
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->assertSee('Completed');
 
-    $this->actingAs($newcomer)->get(route('home'))
+    $this->actingAs($newcomer)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('0% of this module done');
 
-    $this->actingAs($owner)->get(route('home'))
+    $this->actingAs($owner)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('100% of this module done');
 });
@@ -76,14 +76,14 @@ it('ticks a lesson off for the person clicking and nobody else', function () {
 
     $lesson = $lessons['Lesson One'];
 
-    Livewire::actingAs($student)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($student)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->call('toggleComplete', $lesson->id);
 
     expect($lesson->fresh()->isCompletedFor($student))->toBeTrue()
         ->and($lesson->fresh()->isCompletedFor($owner))->toBeFalse();
 
     // Toggling again clears it, still only for that person.
-    Livewire::actingAs($student)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($student)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->call('toggleComplete', $lesson->id);
 
     expect($lesson->fresh()->isCompletedFor($student))->toBeFalse();
@@ -167,11 +167,11 @@ it('shows each person their own progress on the module card', function () {
     expect($module->fresh()->progressFor($student))->toBe(['completed' => 1, 'total' => 2, 'percent' => 50])
         ->and($module->fresh()->progressFor($owner))->toBe(['completed' => 0, 'total' => 2, 'percent' => 0]);
 
-    Livewire::actingAs($student)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($student)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->assertSee('1 of 2 lessons completed')
         ->call('toggleComplete', $lessons['Lesson Two']->id)
         ->assertSee('2 of 2 lessons completed');
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->assertSee('0 of 2 lessons completed');
 });

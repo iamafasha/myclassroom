@@ -11,6 +11,8 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    use \Livewire\WithFileUploads;
+
     #[Url(as: 'class')]
     public ?int $classroomId = null;
 
@@ -19,6 +21,19 @@ new #[Layout('layouts.app')] class extends Component
     
     public $showCreateCourseModal = false;
     public $newCourseTitle = '';
+
+    /** Web addresses typed in the create/edit dialogs; empty makes them from the title. */
+    public string $newCourseSlug = '';
+    public string $editCourseSlug = '';
+    public string $newModuleSlug = '';
+    public string $editModuleSlug = '';
+
+    /** Thumbnail picked in the New course dialog. */
+    public $newCourseThumbnail = null;
+
+    /** Thumbnail picked in the Edit course dialog, and "remove the saved one". */
+    public $editCourseThumbnail = null;
+    public bool $removeCourseThumbnail = false;
 
     public $showEditCourseModal = false;
     public $editCourseTitle = '';
@@ -34,8 +49,15 @@ new #[Layout('layouts.app')] class extends Component
     public $dateContentId = null;
     public $contentStudyDate = '';
 
-    public function mount($courseId = null, $moduleId = null)
+    /**
+     * Opened at /browse, /course/{slug} or /course/{slug}/module/{slug}. Old links with
+     * ids move permanently to the slug address. Someone who isn't in the course (or
+     * isn't signed in) gets its public page at the same address, if it is listed.
+     */
+    public function mount($courseSlug = null, $moduleSlug = null)
     {
+        [$courseId, $moduleId] = $this->resolveLink($courseSlug, $moduleSlug);
+
         $this->selectedCourseId = $courseId;
         $this->selectedModuleId = $moduleId;
 
@@ -138,6 +160,62 @@ new #[Layout('layouts.app')] class extends Component
         return $this->ownCoursesQuery()->orderBy('title')->first();
     }
 
+    /** @return array{0: ?int, 1: ?int} the course and module ids the link names */
+    private function resolveLink($courseSlug, $moduleSlug): array
+    {
+        if ($courseSlug === null) {
+            return [null, null];
+        }
+
+        $course = Course::where('slug', $courseSlug)->first();
+        $module = $course && $moduleSlug !== null
+            ? Module::where('course_id', $course->id)->where('slug', $moduleSlug)->first()
+            : null;
+
+        // A link from before: an id (from before addresses used slugs) or a slug that has
+        // since changed. Send it on, for good, to the current address.
+        $oldCourse = $course ? null : (ctype_digit((string) $courseSlug) ? Course::find($courseSlug) : null)
+            ?? Course::findByOldSlug((string) $courseSlug);
+        $owner = $course ?? $oldCourse;
+        $oldModule = null;
+
+        if ($moduleSlug !== null && ! $module && $owner) {
+            $oldModule = Module::where('course_id', $owner->id)->where('slug', $moduleSlug)->first()
+                ?? (ctype_digit((string) $moduleSlug) ? Module::where('course_id', $owner->id)->find($moduleSlug) : null)
+                ?? Module::findByOldSlug((string) $moduleSlug, $owner->id);
+        }
+
+        if ($oldCourse || $oldModule) {
+            $target = $oldModule ? $oldModule->url() : ($course ?? $oldCourse)->url();
+            $query = request()->getQueryString();
+
+            // Built directly: inside a component, redirect() would record a Livewire redirect.
+            abort(new \Illuminate\Http\RedirectResponse($target . ($query ? '?' . $query : ''), 301));
+        }
+
+        abort_unless($course, 404);
+
+        $user = auth()->user();
+        $isIn = $user && Course::visibleTo($user)->whereKey($course->id)->exists();
+
+        if (! $isIn) {
+            // Someone outside the course sees what it offers, at the same address.
+            if ($moduleSlug === null && $course->isListed()) {
+                abort(\App\Support\PublicCoursePage::response($course));
+            }
+
+            if (! $user) {
+                session()->put('url.intended', request()->fullUrl());
+                abort(new \Illuminate\Http\RedirectResponse(route('login')));
+            }
+
+            // Signed in but not in it (e.g. not promoted yet): open what they can see instead.
+            return [null, null];
+        }
+
+        return [$course->id, $module?->id];
+    }
+
     public function selectModule($moduleId)
     {
         $this->selectedModuleId = $moduleId;
@@ -155,27 +233,60 @@ new #[Layout('layouts.app')] class extends Component
         abort_unless($this->canManageCourse, 403, 'Only the course owner can change this course.');
     }
 
+    /** New course/module web addresses follow their title until someone types their own. */
+    public function updatingNewCourseTitle($value)
+    {
+        $this->newCourseSlug = $this->followTitle($this->newCourseSlug, $this->newCourseTitle, $value);
+    }
+
+    public function updatingNewModuleTitle($value)
+    {
+        $this->newModuleSlug = $this->followTitle($this->newModuleSlug, $this->newModuleTitle, $value);
+    }
+
+    private function followTitle(string $slug, $oldTitle, $newTitle): string
+    {
+        return $slug === '' || $slug === \App\Support\Slug::normalize($oldTitle)
+            ? \App\Support\Slug::normalize($newTitle)
+            : $slug;
+    }
+
     public function createCourse()
     {
+        $this->newCourseSlug = \App\Support\Slug::normalize($this->newCourseSlug);
+
+        // Still the one made from the title: number it if taken rather than fail.
+        if ($this->newCourseSlug === \App\Support\Slug::normalize($this->newCourseTitle)) {
+            $this->newCourseSlug = Course::uniqueSlug((string) $this->newCourseTitle);
+        }
+
         $this->validate([
             'newCourseTitle' => 'required|string|max:255',
-        ]);
+            'newCourseSlug' => \App\Support\Slug::rules('courses'),
+            'newCourseThumbnail' => Course::THUMBNAIL_RULES,
+        ], \App\Support\Slug::messages('newCourseSlug') + ['newCourseThumbnail.image' => 'The thumbnail must be an image.', 'newCourseThumbnail.max' => 'The thumbnail must be 4 MB or smaller.']);
 
         $course = Course::create([
             'title' => $this->newCourseTitle,
-            'slug' => \Illuminate\Support\Str::slug($this->newCourseTitle . '-' . time()),
+            'slug' => $this->newCourseSlug ?: Course::uniqueSlug($this->newCourseTitle),
             'created_by' => auth()->id(),
         ]);
 
-        return redirect()->route('course.show', $course->id);
+        if ($this->newCourseThumbnail) {
+            $course->replaceThumbnail($this->newCourseThumbnail);
+        }
+
+        return redirect()->to($course->url());
     }
 
     public function editCourse()
     {
         $this->authorizeManage();
 
-        $this->resetValidation('editCourseTitle');
+        $this->resetValidation(['editCourseTitle', 'editCourseSlug']);
         $this->editCourseTitle = $this->currentCourse->title;
+        $this->editCourseSlug = $this->currentCourse->slug;
+        $this->reset(['editCourseThumbnail', 'removeCourseThumbnail']);
         $this->showEditCourseModal = true;
     }
 
@@ -183,38 +294,66 @@ new #[Layout('layouts.app')] class extends Component
     {
         $this->authorizeManage();
 
+        $course = $this->currentCourse;
+        $this->editCourseSlug = \App\Support\Slug::normalize($this->editCourseSlug);
+
         $this->validate([
             'editCourseTitle' => 'required|string|max:255',
+            'editCourseSlug' => \App\Support\Slug::rules('courses', $course->id),
+            'editCourseThumbnail' => Course::THUMBNAIL_RULES,
+        ], \App\Support\Slug::messages('editCourseSlug') + ['editCourseThumbnail.image' => 'The thumbnail must be an image.', 'editCourseThumbnail.max' => 'The thumbnail must be 4 MB or smaller.']);
+
+        $course->update([
+            'title' => $this->editCourseTitle,
+            'slug' => $this->editCourseSlug ?: Course::uniqueSlug($this->editCourseTitle, $course->id),
         ]);
 
-        $this->currentCourse->update(['title' => $this->editCourseTitle]);
+        if ($this->editCourseThumbnail) {
+            $course->replaceThumbnail($this->editCourseThumbnail);
+        } elseif ($this->removeCourseThumbnail) {
+            $course->removeThumbnail();
+        }
 
-        $this->reset('showEditCourseModal', 'editCourseTitle');
+        $this->reset('showEditCourseModal', 'editCourseTitle', 'editCourseSlug', 'editCourseThumbnail', 'removeCourseThumbnail');
         unset($this->courses, $this->currentCourse);
+
+        // Move to the new address (the old one would redirect here anyway).
+        if ($course->wasChanged('slug')) {
+            $module = $this->selectedModuleId ? Module::find($this->selectedModuleId) : null;
+
+            return redirect()->to($module ? $module->url(['class' => $this->classroomId]) : $course->url(['class' => $this->classroomId]));
+        }
     }
 
     public function createModule()
     {
         $this->authorizeManage();
 
-        $this->validate([
-            'newModuleTitle' => 'required|string|max:255',
-        ]);
-
         if (!$this->selectedCourseId) {
             return;
         }
+
+        $this->newModuleSlug = \App\Support\Slug::normalize($this->newModuleSlug);
+
+        if ($this->newModuleSlug === \App\Support\Slug::normalize($this->newModuleTitle)) {
+            $this->newModuleSlug = Module::uniqueSlugFor($this->selectedCourseId, (string) $this->newModuleTitle);
+        }
+
+        $this->validate([
+            'newModuleTitle' => 'required|string|max:255',
+            'newModuleSlug' => \App\Support\Slug::rules('modules', null, ['course_id' => $this->selectedCourseId]),
+        ], \App\Support\Slug::messages('newModuleSlug'));
 
         $maxOrder = Module::where('course_id', $this->selectedCourseId)->max('sort_order') ?? 0;
 
         $module = Module::create([
             'course_id' => $this->selectedCourseId,
             'title' => $this->newModuleTitle,
-            'slug' => \Illuminate\Support\Str::slug($this->newModuleTitle . '-' . time()),
+            'slug' => $this->newModuleSlug ?: Module::uniqueSlugFor($this->selectedCourseId, $this->newModuleTitle),
             'sort_order' => $maxOrder + 1,
         ]);
 
-        return redirect()->route('course.module.show', ['courseId' => $this->selectedCourseId, 'moduleId' => $module->id]);
+        return redirect()->to($module->url());
     }
 
     public function editModule($moduleId)
@@ -226,9 +365,10 @@ new #[Layout('layouts.app')] class extends Component
             return;
         }
 
-        $this->resetValidation('editModuleTitle');
+        $this->resetValidation(['editModuleTitle', 'editModuleSlug']);
         $this->editModuleId = $module->id;
         $this->editModuleTitle = $module->title;
+        $this->editModuleSlug = $module->slug;
         $this->showEditModuleModal = true;
     }
 
@@ -236,19 +376,30 @@ new #[Layout('layouts.app')] class extends Component
     {
         $this->authorizeManage();
 
-        $this->validate([
-            'editModuleTitle' => 'required|string|max:255',
-        ]);
-
         $module = Module::where('course_id', $this->selectedCourseId)->find($this->editModuleId);
         if (!$module) {
             return;
         }
 
-        $module->update(['title' => $this->editModuleTitle]);
+        $this->editModuleSlug = \App\Support\Slug::normalize($this->editModuleSlug);
 
-        $this->reset('showEditModuleModal', 'editModuleId', 'editModuleTitle');
+        $this->validate([
+            'editModuleTitle' => 'required|string|max:255',
+            'editModuleSlug' => \App\Support\Slug::rules('modules', $module->id, ['course_id' => $module->course_id]),
+        ], \App\Support\Slug::messages('editModuleSlug'));
+
+        $module->update([
+            'title' => $this->editModuleTitle,
+            'slug' => $this->editModuleSlug ?: Module::uniqueSlugFor($module->course_id, $this->editModuleTitle, $module->id),
+        ]);
+
+        $this->reset('showEditModuleModal', 'editModuleId', 'editModuleTitle', 'editModuleSlug');
         unset($this->modules, $this->currentModule);
+
+        // The open module moved address: go there (the old one would redirect anyway).
+        if ($module->wasChanged('slug') && (int) $this->selectedModuleId === (int) $module->id) {
+            return redirect()->to($module->url(['class' => $this->classroomId]));
+        }
     }
 
     /** Opens the small planner used to say when a content should be started. */
@@ -361,7 +512,7 @@ new #[Layout('layouts.app')] class extends Component
             $module->delete();
         }
         
-        return redirect()->route('course.show', $this->selectedCourseId);
+        return redirect()->to(Course::findOrFail($this->selectedCourseId)->url());
     }
 
     public function deleteCourse($courseId)
@@ -374,7 +525,7 @@ new #[Layout('layouts.app')] class extends Component
             $course->delete();
         }
         
-        return redirect()->route('dashboard');
+        return redirect()->route('browse');
     }
 
     public function moveModuleUp($moduleId)
@@ -515,6 +666,20 @@ new #[Layout('layouts.app')] class extends Component
     public function currentCourse()
     {
         return Course::visibleTo(auth()->user())->with('classrooms')->find($this->selectedCourseId);
+    }
+
+    /** Whether the viewer gets every lesson of the open course, or only its free previews. */
+    #[Computed]
+    public function courseUnlocked(): bool
+    {
+        return (bool) $this->currentCourse?->isUnlockedFor(auth()->user());
+    }
+
+    /** The open course is taught in at least one paid class, so preview badges mean something. */
+    #[Computed]
+    public function courseIsSold(): bool
+    {
+        return (bool) $this->currentCourse?->classrooms->contains(fn ($classroom) => $classroom->isPaid());
     }
 
     #[Computed]
@@ -688,7 +853,7 @@ new #[Layout('layouts.app')] class extends Component
 
                 <div class="custom-select-dropdown" x-show="open" x-cloak x-transition.opacity.duration.100ms style="display: none;">
                     @foreach($this->classrooms as $classroom)
-                        <a href="{{ route('dashboard', ['class' => $classroom->id]) }}" wire:navigate style="display: block; text-decoration: none;"
+                        <a href="{{ route('browse', ['class' => $classroom->id]) }}" wire:navigate style="display: block; text-decoration: none;"
                            class="custom-select-option {{ $classroomId === $classroom->id ? 'selected' : '' }}">
                             {{ $classroom->title }}
                             <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">
@@ -697,7 +862,7 @@ new #[Layout('layouts.app')] class extends Component
                         </a>
                     @endforeach
                     @if($this->firstOwnCourse)
-                        <a href="{{ route('course.show', $this->firstOwnCourse->id) }}" wire:navigate style="display: block; text-decoration: none;"
+                        <a href="{{ $this->firstOwnCourse->url() }}" wire:navigate style="display: block; text-decoration: none;"
                            class="custom-select-option {{ ! $classroomId && ! $this->needsClassPick ? 'selected' : '' }}">
                             Your own courses
                             <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">Not in any class</span>
@@ -711,7 +876,10 @@ new #[Layout('layouts.app')] class extends Component
         <div class="course-selector group" x-data="{ open: false }" @click.outside="open = false" style="position: relative; display: flex; align-items: center; gap: 8px;">
             
             <div @click="open = !open" class="select-styled" style="flex: 1; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; background-image: none; user-select: none;">
-                <span style="min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                @if($this->currentCourse)
+                    <x-course-thumb :course="$this->currentCourse" :width="44" />
+                @endif
+                <span style="min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px;">
                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $this->currentCourse ? $this->currentCourse->title : 'Select a course' }}</span>
                     {{-- The class this course is taught in, when it belongs to one. --}}
                     @if($this->currentCourse?->classLabel())
@@ -728,14 +896,19 @@ new #[Layout('layouts.app')] class extends Component
           
             <div class="custom-select-dropdown" x-show="open" x-transition:enter="transition ease-out duration-100" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" style="display: none;">
                 @foreach($this->courses as $course)
-                    <a href="{{ route('course.show', ['courseId' => $course->id, 'class' => $classroomId]) }}" wire:navigate style="display: block; text-decoration: none;"
+                    <a href="{{ $course->url(['class' => $classroomId]) }}" wire:navigate style="display: block; text-decoration: none;"
                          class="custom-select-option {{ $selectedCourseId == $course->id ? 'selected' : '' }}">
-                        {{ $course->title }}
-                        @if($course->classLabel())
-                            <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">
-                                in {{ $course->classLabel() }}
+                        <span style="display: flex; align-items: center; gap: 10px;">
+                            <x-course-thumb :course="$course" :width="40" />
+                            <span style="min-width: 0;">
+                                {{ $course->title }}
+                                @if($course->classLabel())
+                                    <span style="display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: rgb(var(--c-gray-500));">
+                                        in {{ $course->classLabel() }}
+                                    </span>
+                                @endif
                             </span>
-                        @endif
+                        </span>
                     </a>
                 @endforeach
                 @if($this->courses->isEmpty())
@@ -756,7 +929,7 @@ new #[Layout('layouts.app')] class extends Component
 
         <div class="module-list" style="padding-bottom: 50px;">
             @foreach($this->modules as $module)
-                <a  href="{{ route('course.module.show', ['courseId' => $this->selectedCourseId, 'moduleId' => $module->id, 'class' => $classroomId]) }}" wire:navigate 
+                <a  href="{{ route('course.module.show', ['courseSlug' => $this->currentCourse->slug, 'moduleSlug' => $module->slug, 'class' => $classroomId]) }}" wire:navigate 
                      x-data="{ isOver: false }"
                      @if($this->canManageCourse)
                      @dragover.prevent="isOver = true"
@@ -890,14 +1063,14 @@ new #[Layout('layouts.app')] class extends Component
 
             <div class="class-pick-grid">
                 @foreach($this->classrooms as $classroom)
-                    <a href="{{ route('dashboard', ['class' => $classroom->id]) }}" wire:navigate class="class-pick-card">
+                    <a href="{{ route('browse', ['class' => $classroom->id]) }}" wire:navigate class="class-pick-card">
                         <div class="class-pick-role">{{ $classroom->isAdministeredBy(auth()->user()) ? 'You teach' : 'Attending' }}</div>
                         <div class="class-pick-title">{{ $classroom->title }}</div>
                         <div class="class-pick-meta">{{ $classroom->courses_count }} {{ \Illuminate\Support\Str::plural('course', $classroom->courses_count) }}</div>
                     </a>
                 @endforeach
                 @if($this->firstOwnCourse)
-                    <a href="{{ route('course.show', $this->firstOwnCourse->id) }}" wire:navigate class="class-pick-card">
+                    <a href="{{ $this->firstOwnCourse->url() }}" wire:navigate class="class-pick-card">
                         <div class="class-pick-role">Not in any class</div>
                         <div class="class-pick-title">Your own courses</div>
                         <div class="class-pick-meta">Courses you created on your own</div>
@@ -1001,6 +1174,20 @@ new #[Layout('layouts.app')] class extends Component
                                 @endif
                             @endforeach
                             
+                            @if($this->courseIsSold && $moduleContent->is_free_preview)
+                                <span style="font-size: 0.75rem; color: rgb(var(--c-emerald-700)); background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); padding: 2px 8px; border-radius: 9999px; font-weight: 600;">
+                                    Free preview
+                                </span>
+                            @elseif(! $this->courseUnlocked && ! $moduleContent->is_free_preview)
+                                <span title="Unlock the class to open this lesson"
+                                      style="font-size: 0.75rem; color: rgb(var(--c-gray-600)); background: rgb(var(--c-gray-100)); border: 1px solid rgb(var(--c-gray-200)); padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    Locked
+                                </span>
+                            @endif
+
                             @if($moduleContent->isCompletedFor(auth()->user()))
                                 <span style="font-size: 0.75rem; color: rgb(var(--c-emerald-600)); background: rgb(var(--c-emerald-50)); border: 1px solid rgb(var(--c-emerald-200)); padding: 2px 8px; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1037,7 +1224,7 @@ new #[Layout('layouts.app')] class extends Component
                             </button>
                             @endif
                             <a href="{{ route('content.show', $moduleContent->id) }}" class="btn-solve" style="text-decoration: none;">
-                               View
+                               {{ ! $this->courseUnlocked && ! $moduleContent->is_free_preview ? 'Unlock' : 'View' }}
                             </a>
                     </div>
                 </div>
@@ -1060,8 +1247,10 @@ new #[Layout('layouts.app')] class extends Component
             
             <div style="margin-bottom: 1rem;">
                 <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Course Title</label>
-                <input type="text" wire:model="newCourseTitle" placeholder="Enter course title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                <input type="text" wire:model.live.debounce.400ms="newCourseTitle" placeholder="Enter course title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
                 @error('newCourseTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <div style="margin-top: 1rem;"><x-slug-field model="newCourseSlug" id="new-course-slug" :prefix="url('/course') . '/'" /></div>
+                <div style="margin-top: 1rem;"><x-thumbnail-field model="newCourseThumbnail" :upload="$newCourseThumbnail" /></div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
@@ -1082,6 +1271,8 @@ new #[Layout('layouts.app')] class extends Component
                 <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Course Title</label>
                 <input type="text" wire:model="editCourseTitle" wire:keydown.enter="updateCourse" placeholder="Enter course title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
                 @error('editCourseTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                <div style="margin-top: 1rem;"><x-slug-field model="editCourseSlug" id="edit-course-slug" :prefix="url('/course') . '/'" editing /></div>
+                <div style="margin-top: 1rem;"><x-thumbnail-field model="editCourseThumbnail" :upload="$editCourseThumbnail" :current="$this->currentCourse?->thumbnailUrl()" remove="removeCourseThumbnail" :removing="$removeCourseThumbnail" /></div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
@@ -1100,8 +1291,11 @@ new #[Layout('layouts.app')] class extends Component
             
             <div style="margin-bottom: 1rem;">
                 <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Module Title</label>
-                <input type="text" wire:model="newModuleTitle" placeholder="Enter module title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
+                <input type="text" wire:model.live.debounce.400ms="newModuleTitle" placeholder="Enter module title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
                 @error('newModuleTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                @if($this->currentCourse)
+                    <div style="margin-top: 1rem;"><x-slug-field model="newModuleSlug" id="new-module-slug" :prefix="url('/course/' . $this->currentCourse->slug . '/module') . '/'" /></div>
+                @endif
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
@@ -1122,6 +1316,9 @@ new #[Layout('layouts.app')] class extends Component
                 <label style="display: block; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-gray-700)); margin-bottom: 0.25rem;">Module Title</label>
                 <input type="text" wire:model="editModuleTitle" wire:keydown.enter="updateModule" placeholder="Enter module title" style="width: 100%; border: 1px solid rgb(var(--c-gray-300)); border-radius: 0.375rem; padding: 0.5rem 0.75rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); outline: none;">
                 @error('editModuleTitle') <span style="color: rgb(var(--c-red-500)); font-size: 0.75rem; margin-top: 0.25rem; display: block;">{{ $message }}</span> @enderror
+                @if($this->currentCourse)
+                    <div style="margin-top: 1rem;"><x-slug-field model="editModuleSlug" id="edit-module-slug" :prefix="url('/course/' . $this->currentCourse->slug . '/module') . '/'" editing /></div>
+                @endif
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">

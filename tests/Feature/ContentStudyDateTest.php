@@ -34,7 +34,7 @@ it('dates the module from the earliest date across its contents', function () {
 
     expect($module->fresh()->startDate()->format('Y-m-d'))->toBe('2026-09-15');
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->assertSeeHtml('<div class="module-date">15 September</div>');
 
     // Pulling the second content earlier drags the module date back with it.
@@ -54,7 +54,7 @@ it('falls back to the module date while it has no contents', function () {
 it('shows the content added date until a start date is planned', function () {
     ['owner' => $owner, 'course' => $course, 'module' => $module, 'moduleContent' => $moduleContent] = seedStudyDateCourse();
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->assertSee($moduleContent->created_at->format('d F'))
         ->assertDontSee('Start ' . $moduleContent->created_at->format('d F'));
 });
@@ -62,7 +62,7 @@ it('shows the content added date until a start date is planned', function () {
 it('lets the course owner plan when a content should be started', function () {
     ['owner' => $owner, 'course' => $course, 'module' => $module, 'moduleContent' => $moduleContent] = seedStudyDateCourse();
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->call('editContentDate', $moduleContent->id)
         ->assertSet('showContentDateModal', true)
         ->set('contentStudyDate', '2026-09-15')
@@ -78,7 +78,7 @@ it('lets the owner clear a planned start date', function () {
 
     $moduleContent->update(['study_at' => '2026-09-15']);
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->call('editContentDate', $moduleContent->id)
         ->assertSet('contentStudyDate', '2026-09-15')
         ->call('clearContentDate');
@@ -89,7 +89,7 @@ it('lets the owner clear a planned start date', function () {
 it('rejects an invalid start date', function () {
     ['owner' => $owner, 'course' => $course, 'module' => $module, 'moduleContent' => $moduleContent] = seedStudyDateCourse();
 
-    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($owner)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->call('editContentDate', $moduleContent->id)
         ->set('contentStudyDate', 'not-a-date')
         ->call('updateContentDate')
@@ -101,7 +101,7 @@ it('rejects an invalid start date', function () {
 it('keeps students out of the start date planner', function () {
     ['mate' => $mate, 'course' => $course, 'module' => $module, 'moduleContent' => $moduleContent] = seedStudyDateCourse();
 
-    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseId' => $course->id, 'moduleId' => $module->id])
+    Livewire::actingAs($mate)->test('classroom-dashboard', ['courseSlug' => $course->slug, 'moduleSlug' => $module->slug])
         ->call('editContentDate', $moduleContent->id)
         ->assertForbidden();
 

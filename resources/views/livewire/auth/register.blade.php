@@ -64,7 +64,8 @@ new #[Layout('layouts.guest')] class extends Component {
 
         Auth::login($user);
 
-        $this->redirect(route('home', absolute: false), navigate: true);
+        // Back to the course they were looking at on the landing page, if any.
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
@@ -150,6 +151,11 @@ new #[Layout('layouts.guest')] class extends Component {
         <button type="submit" class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-[#4353d8] hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
             Sign Up
         </button>
+
+        <p style="margin: 12px 0 0; font-size: 12px; color: rgb(var(--c-gray-500)); text-align: center;">
+            By signing up you agree to how we handle your data in our
+            <a href="{{ route('privacy') }}" style="color: rgb(var(--c-indigo-600)); font-weight: 500;">privacy policy</a>.
+        </p>
     </form>
 
     <div class="mt-8">

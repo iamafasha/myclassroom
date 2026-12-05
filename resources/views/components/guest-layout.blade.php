@@ -15,12 +15,12 @@
             <div class="w-full max-w-md">
                 <!-- Logo -->
                 <div class="flex justify-center mb-10">
-                    <div class="flex items-center gap-2">
+                    <a href="{{ route('home') }}" class="flex items-center gap-2" style="text-decoration: none;" aria-label="{{ config('app.name') }} home">
                         <svg class="w-8 h-8 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                         </svg>
                         <span class="text-2xl font-bold text-gray-800">Classroom</span>
-                    </div>
+                    </a>
                 </div>
 
                 {{ $slot }}

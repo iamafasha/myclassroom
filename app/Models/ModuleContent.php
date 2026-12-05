@@ -12,6 +12,7 @@ class ModuleContent extends Model
     {
         return [
             'study_at' => 'date',
+            'is_free_preview' => 'boolean',
         ];
     }
 
@@ -19,6 +20,18 @@ class ModuleContent extends Model
     public function studyDate()
     {
         return $this->study_at ?? $this->created_at;
+    }
+
+    /** Behind the paywall for this user: not a free preview, and the course isn't unlocked for them. */
+    public function isLockedFor($user): bool
+    {
+        if ($this->is_free_preview) {
+            return false;
+        }
+
+        $course = $this->module?->course;
+
+        return $course !== null && ! $course->isUnlockedFor($user);
     }
 
     public function module()

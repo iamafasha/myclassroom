@@ -45,7 +45,7 @@ class ClassroomInvitation extends Notification
         }
 
         return $mail
-            ->action('Open your dashboard', route('home'))
+            ->action('Open your dashboard', route('dashboard'))
             ->line('Its courses are waiting for you there.');
     }
 }

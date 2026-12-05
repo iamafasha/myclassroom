@@ -35,8 +35,8 @@ it('asks a learner in several classes to pick one before showing courses', funct
     Livewire::actingAs($learner)->test('classroom-dashboard')
         ->assertSet('selectedCourseId', null)
         ->assertSee('Which class do you want to see?')
-        ->assertSee(route('dashboard', ['class' => $alpha->id]), false)
-        ->assertSee(route('dashboard', ['class' => $beta->id]), false)
+        ->assertSee(route('browse', ['class' => $alpha->id]), false)
+        ->assertSee(route('browse', ['class' => $beta->id]), false)
         ->assertDontSee('Alpha Course');
 });
 
@@ -71,7 +71,7 @@ it('adopts the class of a course opened directly', function () {
     seedPickerClass('Alpha', $teacher, $learner);
     [$beta, $betaCourse] = seedPickerClass('Beta', $teacher, $learner);
 
-    Livewire::actingAs($learner)->test('classroom-dashboard', ['courseId' => $betaCourse->id])
+    Livewire::actingAs($learner)->test('classroom-dashboard', ['courseSlug' => $betaCourse->slug])
         ->assertSet('classroomId', $beta->id)
         ->assertSet('selectedCourseId', $betaCourse->id)
         ->assertDontSee('Alpha Course');

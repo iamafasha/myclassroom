@@ -267,9 +267,9 @@ it('drops course marks and closes the gap when a course leaves the class', funct
 it('stops an attendee from reordering or marking anyone off', function () {
     ['learner' => $learner, 'classroom' => $classroom, 'courses' => $courses] = seedRoster();
 
-    // Mounting the page is already barred, which is what protects every action on it.
+    // Mounting the page sends a member into the class instead, which protects every action on it.
     Livewire::actingAs($learner)->test('classes.show', ['classroom' => $classroom])
-        ->assertStatus(403);
+        ->assertRedirect(route('browse', ['class' => $classroom->id]));
 });
 
 it('reorders courses from the courses-add component', function () {
@@ -310,7 +310,7 @@ it('lists courses in syllabus order in classroom dashboard, latest promotion fir
     ['learner' => $learner, 'classroom' => $classroom, 'courses' => $courses] = seedRoster(true);
 
     // Bee is the course the learner was promoted to last, so it leads; the rest keep syllabus order.
-    $component = Livewire::actingAs($learner)->test('classroom-dashboard', ['courseId' => $courses['Aay']->id]);
+    $component = Livewire::actingAs($learner)->test('classroom-dashboard', ['courseSlug' => $courses['Aay']->slug]);
 
     expect($component->get('courses')->pluck('title')->all())->toBe(['Bee', 'Cee', 'Aay']);
 });
@@ -339,7 +339,7 @@ it('prevents a student from seeing or accessing subsequent courses before finish
     ['learner' => $learner, 'classroom' => $classroom, 'courses' => $courses] = seedRoster();
 
     // A student directly navigating to /course/{id} for subsequent course cannot access it
-    Livewire::actingAs($learner)->test('classroom-dashboard', ['courseId' => $courses['Aay']->id])
+    Livewire::actingAs($learner)->test('classroom-dashboard', ['courseSlug' => $courses['Aay']->slug])
         ->assertSet('selectedCourseId', $courses['Cee']->id); // bounces back to first visible course
 });
 
@@ -413,9 +413,9 @@ it('promotes a student to the next course once student completes all lessons in 
 it('stops non-managers from promoting students', function () {
     ['learner' => $learner, 'classroom' => $classroom] = seedRoster();
 
-    // Mounting the page is already barred, which protects every action on it
+    // Mounting the page sends a member into the class instead, which protects every action on it
     Livewire::actingAs($learner)->test('classes.show', ['classroom' => $classroom])
-        ->assertStatus(403);
+        ->assertRedirect(route('browse', ['class' => $classroom->id]));
 
     expect($classroom->isAdministeredBy($learner))->toBeFalse();
 });

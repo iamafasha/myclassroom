@@ -77,7 +77,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <!-- Header -->
     <div style="background: rgb(var(--c-white)); border-bottom: 1px solid rgb(var(--c-gray-200)); padding: 25px 40px;">
-        <a href="{{ route('classes.show', $classroom->id) }}" wire:navigate style="color: rgb(var(--c-indigo-600)); text-decoration: none; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; margin-bottom: 12px;">
+        <a href="{{ $classroom->url() }}" wire:navigate style="color: rgb(var(--c-indigo-600)); text-decoration: none; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; margin-bottom: 12px;">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
             </svg>

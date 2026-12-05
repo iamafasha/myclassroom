@@ -43,7 +43,7 @@ it('deletes the content and everything inside it from the content page', functio
     Livewire::actingAs($owner)->test('content-show', ['moduleContent' => $moduleContent->id])
         ->assertSee('Delete Content')
         ->call('deleteModuleContent')
-        ->assertRedirect(route('course.module.show', ['courseId' => $course->id, 'moduleId' => $module->id]));
+        ->assertRedirect($module->url());
 
     expect(ModuleContent::find($moduleContent->id))->toBeNull()
         ->and(Content::find($content->id))->toBeNull()

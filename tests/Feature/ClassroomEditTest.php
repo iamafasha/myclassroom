@@ -34,11 +34,12 @@ it('renames a class from its management page', function () {
 
     Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
         ->call('startEditingClass')
-        ->assertSet('editingClass', true)
+        ->assertSet('tab', 'settings')
         ->set('title', 'New Title')
         ->call('updateClass')
         ->assertHasNoErrors()
-        ->assertSet('editingClass', false);
+        ->assertSet('tab', 'settings')
+        ->assertSee('Class saved.');
 
     expect($classroom->refresh()->title)->toBe('New Title');
 });
@@ -75,7 +76,7 @@ it('changes the type of a class from its management page', function () {
     expect($classroom->refresh()->is_public)->toBeFalse();
 });
 
-it('discards unsaved changes when the edit dialog is cancelled', function () {
+it('discards unsaved changes on the settings tab', function () {
     ['admin' => $admin, 'classroom' => $classroom] = seedEditableClassroom();
 
     Livewire::actingAs($admin)->test('classes.show', ['classroom' => $classroom])
@@ -83,7 +84,6 @@ it('discards unsaved changes when the edit dialog is cancelled', function () {
         ->set('title', 'Never Saved')
         ->set('isPublic', true)
         ->call('cancelEditingClass')
-        ->assertSet('editingClass', false)
         ->assertSet('title', 'Original Name')
         ->assertSet('isPublic', false);
 
@@ -117,4 +117,24 @@ it('stops a non-admin from opening the management page to rename', function () {
 
     Livewire::actingAs($stranger)->test('classes.show', ['classroom' => $classroom])
         ->assertForbidden();
+});
+
+it('edits the class on a Settings tab that opens from the address', function () {
+    ['admin' => $admin, 'classroom' => $classroom] = seedEditableClassroom();
+
+    $this->actingAs($admin)->get(route('classes.show', $classroom) . '?tab=settings')
+        ->assertOk()
+        ->assertSee('Class details')
+        ->assertSee('Delete this class')
+        ->assertDontSee('>Edit class</h2>', false);
+
+    $this->actingAs($admin)->get(route('classes.show', $classroom))
+        ->assertOk()
+        ->assertDontSee('Class details')
+        ->assertSee('Class Attendees');
+
+    Livewire::withQueryParams(['tab' => 'settings'])->actingAs($admin)
+        ->test('classes.show', ['classroom' => $classroom])
+        ->assertSet('tab', 'settings')
+        ->assertSet('title', 'Original Name');
 });

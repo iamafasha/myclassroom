@@ -3,22 +3,39 @@
 use Illuminate\Support\Facades\Route;
 
 
+// Public: anyone can find courses, signed in or not.
+Route::get('/', [App\Http\Controllers\LandingController::class, 'index'])->name('home');
+Route::view('/privacy', 'legal.privacy')->name('privacy');
+Route::view('/cookies', 'legal.cookies')->name('cookies');
+Route::get('/sitemap.xml', [App\Http\Controllers\LandingController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow:\n\nSitemap: " . route('sitemap') . "\n", 200, ['Content-Type' => 'text/plain']));
+
+// A course's one address. People in the course get the course browser; everyone else
+// gets its public page (see the component's mount).
+\Livewire\Volt\Volt::route('/course/{courseSlug}', 'classroom-dashboard')->name('course.show');
+
+// Same idea for a class: its admin manages it, members go in, everyone else sees its public page.
+\Livewire\Volt\Volt::route('/classes/{classroom}', 'classes.show')->name('classes.show');
+
 Route::middleware('auth')->group(function () {
-    \Livewire\Volt\Volt::route('/', 'home')->name('home');
-    \Livewire\Volt\Volt::route('/dashboard', 'classroom-dashboard')->name('dashboard');
+    \Livewire\Volt\Volt::route('/dashboard', 'home')->name('dashboard');
+    \Livewire\Volt\Volt::route('/browse', 'classroom-dashboard')->name('browse');
+    Route::post('/classes/{classroom}/join', [App\Http\Controllers\LandingController::class, 'join'])->name('classes.join');
     \Livewire\Volt\Volt::route('/classes', 'classes.index')->name('classes.index');
-    \Livewire\Volt\Volt::route('/classes/{classroom}', 'classes.show')->name('classes.show');
     \Livewire\Volt\Volt::route('/classes/{classroom}/courses/add', 'classes.courses-add')->name('classes.courses.add');
     \Livewire\Volt\Volt::route('/courses', 'courses.index')->name('courses.index');
-    \Livewire\Volt\Volt::route('/course/{courseId}', 'classroom-dashboard')->name('course.show');
     \Livewire\Volt\Volt::route('/content/{moduleContentId}/add', 'create-content-form')->name('content.create');
     \Livewire\Volt\Volt::route('/content/{moduleContentId}/edit/{contentId}', 'create-content-form')->name('content.edit');
-    \Livewire\Volt\Volt::route('/course/{courseId}/module/{moduleId}', 'classroom-dashboard')->name('course.module.show');
+    \Livewire\Volt\Volt::route('/course/{courseSlug}/module/{moduleSlug}', 'classroom-dashboard')->name('course.module.show');
     \Livewire\Volt\Volt::route('/content/{moduleContent}', 'content-show')->name('content.show');
 
     \Livewire\Volt\Volt::route('/files', 'files.index')->name('files.index');
 
     \Livewire\Volt\Volt::route('/sessions', 'sessions.index')->name('sessions.index');
+
+    // Buying full access to a paid class.
+    Route::post('/classes/{classroom}/checkout', [App\Http\Controllers\PaymentController::class, 'checkout'])->name('payments.checkout');
+    Route::get('/payments/{reference}/return', [App\Http\Controllers\PaymentController::class, 'return'])->name('payments.return');
 
     // One request per file, so the file manager can upload several at once and retry just the ones that fail.
     Route::post('/files/upload', function (Illuminate\Http\Request $request) {
@@ -55,6 +72,7 @@ Route::middleware('auth')->group(function () {
     
     // Progress belongs to the person reading, not to the lesson.
     Route::post('/content/{moduleContent}/toggle-complete', function (App\Models\ModuleContent $moduleContent) {
+        abort_if($moduleContent->isLockedFor(request()->user()), 403, 'This lesson is locked.');
         $moduleContent->toggleCompletedFor(request()->user());
         return back();
     })->name('content.toggle-complete');
@@ -87,6 +105,7 @@ Route::middleware('auth')->group(function () {
     })->name('content.position');
 
     Route::post('/content/{moduleContent}/submit-quiz', function (Illuminate\Http\Request $request, App\Models\ModuleContent $moduleContent) {
+        abort_if($moduleContent->isLockedFor($request->user()), 403, 'This lesson is locked.');
         $quiz = $moduleContent->contents->first(fn ($content) => $content->contentable instanceof App\Models\QuizContent)?->contentable;
         $questions = $quiz->questions ?? [];
         
@@ -112,5 +131,8 @@ Route::middleware('auth')->group(function () {
         return back();
     })->name('content.submit-quiz');
 });
+
+// Gateways call this server to server: no login, and exempt from CSRF in bootstrap/app.php.
+Route::post('/webhooks/payments/{gateway}', [App\Http\Controllers\PaymentController::class, 'webhook'])->name('payments.webhook');
 
 require __DIR__.'/auth.php';

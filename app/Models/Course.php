@@ -7,11 +7,111 @@ use Illuminate\Support\Facades\DB;
 
 class Course extends Model
 {
+    use Concerns\RemembersOldSlugs;
+
     protected $guarded = [];
+
+    /** Rules for an uploaded thumbnail. No SVG: it can carry script. */
+    public const THUMBNAIL_RULES = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'];
+
+    protected static function booted(): void
+    {
+        // The image goes with the course.
+        static::deleted(fn (Course $course) => $course->deleteThumbnailFile());
+    }
+
+    public function thumbnailUrl(): ?string
+    {
+        return $this->thumbnail_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->thumbnail_path) : null;
+    }
+
+    /** Stores a new thumbnail in place of the old one, which is deleted. */
+    public function replaceThumbnail(\Illuminate\Http\UploadedFile $file): void
+    {
+        $old = $this->thumbnail_path;
+
+        $this->forceFill(['thumbnail_path' => $file->store('course-thumbnails', 'public')])->save();
+
+        if ($old) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
+        }
+    }
+
+    public function removeThumbnail(): void
+    {
+        $this->deleteThumbnailFile();
+        $this->forceFill(['thumbnail_path' => null])->save();
+    }
+
+    private function deleteThumbnailFile(): void
+    {
+        if ($this->thumbnail_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($this->thumbnail_path);
+        }
+    }
 
     public function modules()
     {
         return $this->hasMany(Module::class);
+    }
+
+    /** Every lesson in the course, across its modules. */
+    public function lessons()
+    {
+        return $this->hasManyThrough(ModuleContent::class, Module::class);
+    }
+
+    /** A slug from the title, unique across courses: "physics-101", then "physics-101-2". */
+    public static function uniqueSlug(string $title, $ignoreId = null): string
+    {
+        $base = \Illuminate\Support\Str::slug($title) ?: 'course';
+        $slug = $base;
+
+        for ($i = 2; self::where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists(); $i++) {
+            $slug = $base . '-' . $i;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * The course's one address, /course/{slug}: the course browser for people in it,
+     * the public course page for everyone else.
+     */
+    public function url(array $query = []): string
+    {
+        return route('course.show', ['courseSlug' => $this->slug] + $query);
+    }
+
+    /**
+     * Courses anyone may find: taught in at least one public class that still exists.
+     */
+    public function scopeListed($query)
+    {
+        return $query->whereHas('classrooms', fn ($c) => $c->where('is_public', true));
+    }
+
+    public function scopeSearch($query, ?string $term)
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%' . $term . '%';
+
+        return $query->where(fn ($q) => $q->where('courses.title', 'like', $like)
+            ->orWhere('courses.description', 'like', $like)
+            ->orWhereHas('creator', fn ($u) => $u->where('name', 'like', $like))
+            ->orWhereHas('classrooms', fn ($c) => $c->where('is_public', true)->where('title', 'like', $like))
+            ->orWhereHas('modules', fn ($m) => $m->where('title', 'like', $like)));
+    }
+
+    /** Whether the course appears on the landing page and has a public page. */
+    public function isListed(): bool
+    {
+        return $this->classrooms()->where('is_public', true)->exists();
     }
 
     public function classrooms()
@@ -88,6 +188,48 @@ class Course extends Model
     public function isFinishedFor($user, $classroom = null): bool
     {
         return $this->isCompletedFor($user, $classroom) || $this->areAllLessonsCompletedBy($user);
+    }
+
+    /**
+     * Whether the user gets every lesson of this course, not just the free previews:
+     * its creator, the admin of a class teaching it, or a member who can reach it
+     * through a class that is free or that they have unlocked.
+     */
+    public function isUnlockedFor($user): bool
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+
+        if (! $userId) {
+            return false;
+        }
+
+        if ($this->isManagedBy($userId)) {
+            return true;
+        }
+
+        foreach ($this->classrooms as $classroom) {
+            if ($classroom->isAdministeredBy($userId)) {
+                return true;
+            }
+
+            if ($classroom->hasAccessToCourse($this, $userId) && $classroom->hasUnlocked($userId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Paid classes the user reaches this course through but hasn't unlocked: where they can buy it. */
+    public function classroomsToUnlockFor($user)
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+
+        return $this->classrooms
+            ->filter(fn (Classroom $classroom) => $classroom->isPaid()
+                && $classroom->hasAccessToCourse($this, $userId)
+                && ! $classroom->hasUnlocked($userId))
+            ->values();
     }
 
     public function creator()
